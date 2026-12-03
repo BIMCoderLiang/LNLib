@@ -17,10 +17,15 @@ endif()
 target_include_directories(${TARGET_NAME} PRIVATE ${SOURCE_DIR}/include)
 
 include(FetchContent)
+# Eigen is pinned to a release tag on purpose: `master` is a moving target, and
+# a master snapshot (nightly-2966-g486a718c) broke compilation of
+# Mathematics/Utils/MathUtils.cpp with C2664 inside Eigen's BlasUtil.h
+# (left_scalar_multiple_blas_traits::extractScalarFactor). Pinning keeps builds
+# reproducible across machines and across time.
 FetchContent_Declare(
   Eigen
   GIT_REPOSITORY https://gitlab.com/libeigen/eigen.git
-  GIT_TAG master
+  GIT_TAG 5.0.1
   GIT_SHALLOW TRUE
   GIT_PROGRESS TRUE)
 set(BUILD_TESTING OFF)

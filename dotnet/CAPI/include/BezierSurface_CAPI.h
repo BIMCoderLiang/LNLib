@@ -9,7 +9,7 @@
  */
 
 #pragma once
-#include "LNLibDefinitions.h"
+#include "CAPIDefinitions.h"
 #include "XYZ_CAPI.h"
 #include "XYZW_CAPI.h"
 #include "UV_CAPI.h"
@@ -18,7 +18,7 @@
 extern "C" {
 #endif
 
-LNLIB_EXPORT XYZ_C LNLIB_BEZIERSURF_get_point_on_surface_by_deCasteljau(
+LNLIB_CAPI_EXPORT XYZ_C LNLIB_BEZIERSURF_get_point_on_surface_by_deCasteljau(
     int degree_u,
     int degree_v,
     const XYZ_C* control_points,
@@ -26,7 +26,7 @@ LNLIB_EXPORT XYZ_C LNLIB_BEZIERSURF_get_point_on_surface_by_deCasteljau(
     int cp_cols,
     UV_C uv);
 
-LNLIB_EXPORT XYZW_C LNLIB_BEZIERSURF_get_rational_point_on_surface_by_deCasteljau(
+LNLIB_CAPI_EXPORT XYZW_C LNLIB_BEZIERSURF_get_rational_point_on_surface_by_deCasteljau(
     int degree_u,
     int degree_v,
     const XYZW_C* control_points,

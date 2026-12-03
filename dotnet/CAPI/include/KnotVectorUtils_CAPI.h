@@ -9,42 +9,46 @@
  */
 
 #pragma once
-#include "LNLibDefinitions.h"
+#include "CAPIDefinitions.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-LNLIB_EXPORT int LNLIB_KV_get_continuity(
+LNLIB_CAPI_EXPORT int LNLIB_KV_get_continuity(
     int degree,
     const double* knot_vector,
     int knot_vector_count,
     double knot);
 
-LNLIB_EXPORT void LNLIB_KV_rescale(
+// `result` must hold exactly knot_vector_count doubles (the value count is
+// unchanged by rescaling); nothing is written otherwise.
+LNLIB_CAPI_EXPORT void LNLIB_KV_rescale(
     const double* knot_vector,
     int knot_vector_count,
     double min,
     double max,
     double* result);
 
-LNLIB_EXPORT int LNLIB_KV_is_uniform(
+LNLIB_CAPI_EXPORT int LNLIB_KV_is_uniform(
     const double* knot_vector,
     int knot_vector_count);
 
-LNLIB_EXPORT void LNLIB_KV_get_knot_multiplicity_map(
+// Returns the number of distinct knots. out_keys and out_values are written
+// only when `capacity` can hold all of them (see NurbsCurve_CAPI.h).
+LNLIB_CAPI_EXPORT int LNLIB_KV_get_knot_multiplicity_map(
     const double* knot_vector,
     int knot_vector_count,
-    int* out_size,
     double* out_keys,
-    int* out_values);
+    int* out_values,
+    int capacity);
 
-LNLIB_EXPORT void LNLIB_KV_get_internal_knot_multiplicity_map(
+LNLIB_CAPI_EXPORT int LNLIB_KV_get_internal_knot_multiplicity_map(
     const double* knot_vector,
     int knot_vector_count,
-    int* out_size,
     double* out_keys,
-    int* out_values);
+    int* out_values,
+    int capacity);
 
 #ifdef __cplusplus
 }

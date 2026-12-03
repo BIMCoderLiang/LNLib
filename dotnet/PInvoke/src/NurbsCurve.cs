@@ -36,7 +36,8 @@ namespace LNLibSharp
             LN_NurbsCurve curve,
             int derivative_order,
             double param_t,
-            [Out] XYZ[] out_derivatives);
+            [Out] XYZ[] out_derivatives,
+            int capacity);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_NURBSCUR_can_compute_derivative")]
         public static extern int CanComputeDerivative(
@@ -72,6 +73,10 @@ namespace LNLibSharp
             int insert_count,
             out LN_NurbsCurve out_curve);
 
+        /// <summary>
+        /// Decomposes the curve into Bezier segments.
+        /// </summary>
+        /// <returns>The total segment count, which may exceed <paramref name="max_segments"/>.</returns>
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_NURBSCUR_decompose_to_beziers")]
         public static extern int DecomposeToBeziers(
             LN_NurbsCurve curve,
@@ -101,12 +106,17 @@ namespace LNLibSharp
             LN_NurbsCurve curve,
             out LN_NurbsCurve out_curve);
 
+        /// <summary>
+        /// Tessellates the curve into equally spaced points and their parameters.
+        /// Both arrays must hold <paramref name="capacity"/> elements.
+        /// </summary>
+        /// <returns>The required element count.</returns>
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_NURBSCUR_equally_tessellate")]
-        public static extern void EquallyTessellate(
+        public static extern int EquallyTessellate(
             LN_NurbsCurve curve,
-            int max_count,
             [Out] XYZ[] out_points,
-            [Out] double[] out_knots);
+            [Out] double[] out_knots,
+            int capacity);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_NURBSCUR_is_closed")]
         public static extern int IsClosed(
@@ -259,6 +269,7 @@ namespace LNLibSharp
         public static extern int WeightedConstrainedLeastSquares(
             int degree,
             [In] XYZ[] points,
+            int point_count,
             [In] double[] point_weights,
             [In] XYZ[] tangents,
             [In] int[] tangent_indices,
@@ -273,13 +284,13 @@ namespace LNLibSharp
             int removal_index);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_NURBSCUR_remove_knots_by_given_bound")]
-        public static extern void RemoveKnotsByGivenBound(
+        public static extern int RemoveKnotsByGivenBound(
             LN_NurbsCurve curve,
             [In] double[] parameters,
             int params_count,
             double maxError,
             [Out] double[] out_errors,
-            [In, Out] ref int out_errors_count,
+            int errors_capacity,
             out LN_NurbsCurve out_curve);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_NURBSCUR_global_approximation_by_error_bound")]
@@ -323,7 +334,8 @@ namespace LNLibSharp
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_NURBSCUR_project_normal")]
         public static extern int ProjectNormal(
             LN_NurbsCurve curve,
-            [Out] XYZ[] out_normals);
+            [Out] XYZ[] out_normals,
+            int capacity);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_NURBSCUR_control_point_reposition")]
         public static extern int ControlPointReposition(
@@ -436,11 +448,13 @@ namespace LNLibSharp
             LN_NurbsCurve curve,
             double segment_length,
             IntegratorType integrator_type,
-            [Out] double[] out_params);
+            [Out] double[] out_params,
+            int capacity);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_NURBSCUR_tessellate")]
         public static extern int Tessellate(
             LN_NurbsCurve curve,
-            [Out] XYZ[] out_points);
+            [Out] XYZ[] out_points,
+            int capacity);
     }
 }

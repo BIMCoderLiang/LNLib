@@ -9,13 +9,81 @@
  */
 
 #include "NurbsCurve_CAPI.h"
+#include "CAPIBuffers.h"
 #include "NurbsCurve.h"
-#include "LNLibDefinitions.h"
 #include "Matrix4d.h"
+#include <algorithm>
+#include <cstddef>
 #include <vector>
-#include <thread>
 
 using namespace LNLib;
+
+namespace
+{
+	// Minimum number of independent backing slots per thread.
+	constexpr std::size_t kCurveSlotMin = 16;
+
+	// One unit of storage backing a single LN_NurbsCurve_C view.
+	struct CurveCSlot
+	{
+		std::vector<double> knots;
+		std::vector<XYZW_C> control_points;
+	};
+
+	std::vector<CurveCSlot>& CurveSlotPool()
+	{
+		static thread_local std::vector<CurveCSlot> pool;
+		return pool;
+	}
+
+	std::size_t& CurveSlotCursor()
+	{
+		static thread_local std::size_t cursor = 0;
+		return cursor;
+	}
+
+	// Ensures the pool can hold `count` structurally independent views.
+	void ReserveCurveSlots(std::size_t count)
+	{
+		std::vector<CurveCSlot>& pool = CurveSlotPool();
+		const std::size_t wanted = (std::max)(count, kCurveSlotMin);
+		if (pool.size() < wanted) {
+			pool.resize(wanted);
+		}
+	}
+
+	// Hands out the next slot round-robin. Because every LN_NurbsCurve_C field
+	// points into its own slot, two structs produced by one call never alias.
+	CurveCSlot& AcquireCurveSlot()
+	{
+		ReserveCurveSlots(1);
+		std::vector<CurveCSlot>& pool = CurveSlotPool();
+		std::size_t& cursor = CurveSlotCursor();
+		CurveCSlot& slot = pool[cursor % pool.size()];
+		++cursor;
+		return slot;
+	}
+}
+
+LN_NurbsCurve_C ToCAPI(const LN_NurbsCurve& curve)
+{
+	CurveCSlot& slot = AcquireCurveSlot();
+
+	slot.knots = curve.KnotVector;
+	slot.control_points.clear();
+	slot.control_points.reserve(curve.ControlPoints.size());
+	for (const auto& cp : curve.ControlPoints) {
+		slot.control_points.push_back({ cp.WX(), cp.WY(), cp.WZ(), cp.W() });
+	}
+
+	LN_NurbsCurve_C c;
+	c.degree = curve.Degree;
+	c.knot_vector = slot.knots.data();
+	c.knot_vector_count = static_cast<int>(slot.knots.size());
+	c.control_points = slot.control_points.data();
+	c.control_point_count = static_cast<int>(slot.control_points.size());
+	return c;
+}
 
 LN_NurbsCurve_C LNLIB_NURBSCUR_create_line(XYZ_C start, XYZ_C end) {
 	LN_NurbsCurve result;
@@ -49,11 +117,18 @@ int LNLIB_NURBSCUR_create_arc(
 
 int LNLIB_NURBSCUR_create_one_conic_arc(XYZ_C start, XYZ_C start_tangent, XYZ_C end, XYZ_C end_tangent, XYZ_C point_on_conic, XYZ_C* out_project_point, double* out_project_point_weight)
 {
-	XYZ point;
-	double weight;
+	// Both outputs are initialised first: CreateOneConicArc has early-exit
+	// paths that return false without assigning them, and the caller must not
+	// receive indeterminate values in that case.
+	XYZ point(0.0, 0.0, 0.0);
+	double weight = 0.0;
 	bool ok = NurbsCurve::CreateOneConicArc(ToXYZ(start), ToXYZ(start_tangent), ToXYZ(end), ToXYZ(end_tangent), ToXYZ(point_on_conic), point, weight);
-	*out_project_point = FromXYZ(point);
-	*out_project_point_weight = weight;
+	if (out_project_point != nullptr) {
+		*out_project_point = FromXYZ(point);
+	}
+	if (out_project_point_weight != nullptr) {
+		*out_project_point_weight = weight;
+	}
 	return ok ? 1 : 0;
 }
 
@@ -140,6 +215,7 @@ int LNLIB_NURBSCUR_least_squares_approximation(
 int LNLIB_NURBSCUR_weighted_constrained_least_squares(
 	int degree,
 	const XYZ_C* points,
+	int point_count,
 	const double* point_weights,
 	const XYZ_C* tangents,
 	const int* tangent_indices,
@@ -150,7 +226,10 @@ int LNLIB_NURBSCUR_weighted_constrained_least_squares(
 	std::vector<XYZ> pts, tans;
 	std::vector<double> pws, tws;
 	std::vector<int> tidx;
-	for (int i = 0; i < control_point_count; ++i) {
+	// Iterate the through points, not the control points: the two counts are
+	// independent, and using control_point_count here both truncated the input
+	// and could read past the end of the caller's arrays.
+	for (int i = 0; i < point_count; ++i) {
 		pts.push_back(ToXYZ(points[i]));
 		pws.push_back(point_weights[i]);
 	}
@@ -171,18 +250,23 @@ double LNLIB_NURBSCUR_computer_remove_knot_error_bound(LN_NurbsCurve_C curve, in
 	return NurbsCurve::ComputerRemoveKnotErrorBound(FromCAPI(curve), removal_index);
 }
 
-void LNLIB_NURBSCUR_remove_knots_by_given_bound(LN_NurbsCurve_C curve, const double* params, int params_count, double maxError, double* out_errors, int* out_errors_count, LN_NurbsCurve_C* out_curve)
+int LNLIB_NURBSCUR_remove_knots_by_given_bound(LN_NurbsCurve_C curve, const double* params, int params_count, double maxError, double* out_errors, int errors_capacity, LN_NurbsCurve_C* out_curve)
 {
 	std::vector<double> ps(params_count);
 	for (int i = 0; i < params_count; ++i) ps[i] = params[i];
 	std::vector<double> errs;
 	LN_NurbsCurve result;
 	NurbsCurve::RemoveKnotsByGivenBound(FromCAPI(curve), ps, errs, maxError, result);
-	for (size_t i = 0; i < errs.size(); ++i) {
-		out_errors[i] = errs[i];
+	const int required = static_cast<int>(errs.size());
+	if (out_errors != nullptr && errors_capacity >= required) {
+		for (int i = 0; i < required; ++i) {
+			out_errors[i] = errs[static_cast<std::size_t>(i)];
+		}
 	}
-	*out_errors_count = static_cast<int>(errs.size());
-	*out_curve = ToCAPI(result);
+	if (out_curve != nullptr) {
+		*out_curve = ToCAPI(result);
+	}
+	return required;
 }
 
 void LNLIB_NURBSCUR_global_approximation_by_error_bound(
@@ -224,12 +308,10 @@ int LNLIB_NURBSCUR_compute_rational_curve_derivatives(
 	LN_NurbsCurve_C curve,
 	int derivative_order,
 	double param_t,
-	XYZ_C* out_derivatives) {
+	XYZ_C* out_derivatives,
+	int capacity) {
 	auto derivatives = NurbsCurve::ComputeRationalCurveDerivatives(FromCAPI(curve), derivative_order, param_t);
-	for (size_t i = 0; i < derivatives.size(); ++i) {
-		out_derivatives[i] = FromXYZ(derivatives[i]);
-	}
-	return static_cast<int>(derivatives.size());
+	return lncapi::copy_out(derivatives, out_derivatives, capacity, [](const XYZ& v) { return FromXYZ(v); });
 }
 
 double LNLIB_NURBSCUR_curvature(LN_NurbsCurve_C curve, double param_t) {
@@ -258,12 +340,9 @@ XYZ_C LNLIB_NURBSCUR_normal(LN_NurbsCurve_C curve, LNLIB_ENUMS_CurveNormal_C nor
 	return FromXYZ(NurbsCurve::Normal(FromCAPI(curve), static_cast<CurveNormal>(normal_type), param_t));
 }
 
-int LNLIB_NURBSCUR_project_normal(LN_NurbsCurve_C curve, XYZ_C* out_normals) {
+int LNLIB_NURBSCUR_project_normal(LN_NurbsCurve_C curve, XYZ_C* out_normals, int capacity) {
 	auto normals = NurbsCurve::ProjectNormal(FromCAPI(curve));
-	for (size_t i = 0; i < normals.size(); ++i) {
-		out_normals[i] = FromXYZ(normals[i]);
-	}
-	return static_cast<int>(normals.size());
+	return lncapi::copy_out(normals, out_normals, capacity, [](const XYZ& v) { return FromXYZ(v); });
 }
 
 double LNLIB_NURBSCUR_get_param_on_curve(LN_NurbsCurve_C curve, XYZ_C given_point) {
@@ -283,13 +362,11 @@ int LNLIB_NURBSCUR_get_params_by_equal_length(
 	LN_NurbsCurve_C curve,
 	double segment_length,
 	LNLIB_ENUMS_IntegratorType_C integrator_type,
-	double* out_params) {
+	double* out_params,
+	int capacity) {
 	auto params = NurbsCurve::GetParamsOnCurve(FromCAPI(curve), segment_length,
 		static_cast<IntegratorType>(integrator_type));
-	for (size_t i = 0; i < params.size(); ++i) {
-		out_params[i] = params[i];
-	}
-	return static_cast<int>(params.size());
+	return lncapi::copy_out(params, out_params, capacity);
 }
 
 int LNLIB_NURBSCUR_split_at(
@@ -336,21 +413,26 @@ int LNLIB_NURBSCUR_decompose_to_beziers(
 	LN_NurbsCurve_C* out_segments,
 	int max_segments) {
 	auto segments = NurbsCurve::DecomposeToBeziers(FromCAPI(curve));
-	int n = std::min(static_cast<int>(segments.size()), max_segments);
-	for (int i = 0; i < n; ++i) {
-		out_segments[i] = ToCAPI(segments[i]);
+	const int required = static_cast<int>(segments.size());
+	// All-or-nothing: a partially filled segment array is unusable, and the
+	// caller learns what to allocate from the return value.
+	if (out_segments != nullptr && max_segments >= required && required > 0) {
+		// Every segment needs its own backing slot, otherwise the N views
+		// would all alias the last segment (the old single-buffer bug).
+		ReserveCurveSlots(static_cast<std::size_t>(required));
+		for (int i = 0; i < required; ++i) {
+			out_segments[i] = ToCAPI(segments[static_cast<std::size_t>(i)]);
+		}
 	}
-	return n;
+	return required;
 }
 
 int LNLIB_NURBSCUR_tessellate(
 	LN_NurbsCurve_C curve,
-	XYZ_C* out_points) {
+	XYZ_C* out_points,
+	int capacity) {
 	auto points = NurbsCurve::Tessellate(FromCAPI(curve));
-	for (size_t i = 0; i < points.size(); ++i) {
-		out_points[i] = FromXYZ(points[i]);
-	}
-	return static_cast<int>(points.size());
+	return lncapi::copy_out(points, out_points, capacity, [](const XYZ& v) { return FromXYZ(v); });
 }
 
 void LNLIB_NURBSCUR_create_transformed(
@@ -465,12 +547,16 @@ int LNLIB_NURBSCUR_is_linear(LN_NurbsCurve_C curve) {
 int LNLIB_NURBSCUR_is_arc(LN_NurbsCurve_C curve, LNLIB_ArcInfo_C* out_arc_info)
 {
 	LN_ArcInfo info;
+	info.Radius = 0.0;
+	info.IsCircle = false;
 	bool result = NurbsCurve::IsArc(FromCAPI(curve), info);
-	LNLIB_ArcInfo_C r;
-	r.radius = info.Radius;
-	r.center = FromXYZ(info.Center);
-	*out_arc_info = r;
-	return result;
+	if (out_arc_info != nullptr) {
+		LNLIB_ArcInfo_C r;
+		r.radius = info.Radius;
+		r.center = FromXYZ(info.Center);
+		*out_arc_info = r;
+	}
+	return result ? 1 : 0;
 }
 
 int LNLIB_NURBSCUR_is_clamp(LN_NurbsCurve_C curve) {
@@ -493,7 +579,7 @@ int LNLIB_NURBSCUR_control_point_reposition(
 	double move_distance,
 	LN_NurbsCurve_C* out_curve) {
 	LN_NurbsCurve result;
-	bool ok = NurbsCurve::ControlPointReposition(FromCAPI(curve), param_t, move_index,
+	bool ok = NurbsCurve::MoveControlPoint(FromCAPI(curve), param_t, move_index,
 		ToXYZ(move_direction), move_distance, result);
 	if (ok) *out_curve = ToCAPI(result);
 	return ok ? 1 : 0;
@@ -599,18 +685,22 @@ void LNLIB_NURBSCUR_to_unclamp_curve(LN_NurbsCurve_C curve, LN_NurbsCurve_C* out
 	*out_curve = ToCAPI(result);
 }
 
-void LNLIB_NURBSCUR_equally_tessellate(
+int LNLIB_NURBSCUR_equally_tessellate(
 	LN_NurbsCurve_C curve,
-	int max_count,
 	XYZ_C* out_points,
-	double* out_knots) {
+	double* out_knots,
+	int capacity) {
 	std::vector<XYZ> pts;
 	std::vector<double> knots;
 	NurbsCurve::EquallyTessellate(FromCAPI(curve), pts, knots);
-	int n = std::min(static_cast<int>(pts.size()), max_count);
-	for (int i = 0; i < n; ++i) {
-		out_points[i] = FromXYZ(pts[i]);
-		out_knots[i] = knots[i];
+	const int required = static_cast<int>((std::min)(pts.size(), knots.size()));
+	if (out_points != nullptr && out_knots != nullptr && capacity >= required) {
+		for (int i = 0; i < required; ++i) {
+			const std::size_t k = static_cast<std::size_t>(i);
+			out_points[i] = FromXYZ(pts[k]);
+			out_knots[i] = knots[k];
+		}
 	}
+	return required;
 }
 

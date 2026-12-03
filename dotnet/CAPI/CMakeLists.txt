@@ -30,4 +30,11 @@ target_include_directories(${TARGET_NAME}
 )
 target_link_libraries(${TARGET_NAME} LNLib)
 add_dependencies(${TARGET_NAME} LNLib)
-target_compile_definitions(${TARGET_NAME} PUBLIC LNLIB_HOME)
+# PRIVATE, and a macro of its own (see include/CAPIDefinitions.h).
+#
+# This target both exports its LNLIB_* C functions and consumes the LNLib shared
+# library, so it needs "dllexport" for its own symbols and "dllimport" for
+# LNLib's. Keying both off LNLIB_HOME made every LNLib class dllexport inside
+# these translation units. It also used to be PUBLIC, which propagated
+# LNLIB_HOME to any downstream CMake target linking LNLibCApi.
+target_compile_definitions(${TARGET_NAME} PRIVATE LNLIB_CAPI_BUILD)

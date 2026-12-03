@@ -9,27 +9,27 @@
  */
 
 #pragma once
-#include "LNLibDefinitions.h"
+#include "CAPIDefinitions.h"
 #include "XYZ_CAPI.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-LNLIB_EXPORT XYZ_C LNLIB_PROJ_point_to_ray(
+LNLIB_CAPI_EXPORT XYZ_C LNLIB_PROJ_point_to_ray(
     XYZ_C origin,
     XYZ_C direction,
     XYZ_C point
 );
 
-LNLIB_EXPORT int    LNLIB_PROJ_point_to_line(
+LNLIB_CAPI_EXPORT int    LNLIB_PROJ_point_to_line(
     XYZ_C start,
     XYZ_C end,
     XYZ_C point,
     XYZ_C* project_point
 );
 
-LNLIB_EXPORT XYZ_C LNLIB_PROJ_stereographic(
+LNLIB_CAPI_EXPORT XYZ_C LNLIB_PROJ_stereographic(
     XYZ_C point_on_sphere,
     double radius
 );

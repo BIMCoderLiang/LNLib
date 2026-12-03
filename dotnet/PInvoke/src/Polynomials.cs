@@ -14,6 +14,17 @@ using static LNLibSharp.LNLibDefinitions;
 
 namespace LNLibSharp
 {
+    /// <summary>
+    /// Polynomial and basis function evaluation.
+    /// </summary>
+    /// <remarks>
+    /// Two output styles are used. Methods taking a <c>capacity</c> argument
+    /// write into a caller-provided array and return the required element count
+    /// (a too-small array is left untouched). Methods returning
+    /// <c>out IntPtr</c> allocate a native buffer that the caller owns and must
+    /// release with <see cref="LNLibMemory.Free"/>; on failure those pointers
+    /// are <see cref="System.IntPtr.Zero"/> and the sizes are 0.
+    /// </remarks>
     public static partial class LNLibPolynomials
     {
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_POLY_horner")]
@@ -30,10 +41,11 @@ namespace LNLibSharp
             double param_t);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_POLY_all_bernstein")]
-        public static extern void AllBernstein(
+        public static extern int AllBernstein(
             int degree,
             double param_t,
-            [Out] double[] out_array);
+            [Out] double[] out_array,
+            int capacity);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_POLY_horner_uv")]
         public static extern void HornerUV(
@@ -57,13 +69,14 @@ namespace LNLibSharp
             double param_t);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_POLY_basis_functions")]
-        public static extern void BasisFunctions(
+        public static extern int BasisFunctions(
             int span_index,
             int degree,
             [In] double[] knot_vector,
             int knot_vector_count,
             double param_t,
-            [Out] double[] out_basis_functions);
+            [Out] double[] out_basis_functions,
+            int capacity);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_POLY_basis_functions_derivatives")]
         public static extern void BasisFunctionsDerivatives(
@@ -77,14 +90,20 @@ namespace LNLibSharp
             out int out_rows,
             out int out_cols);
 
+        /// <summary>
+        /// First order basis function derivatives, laid out row-major as
+        /// [2][degree + 1].
+        /// </summary>
+        /// <returns>The required element count, 2 * (degree + 1).</returns>
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_POLY_basis_functions_first_derivative")]
-        public static extern void BasisFunctionsFirstDerivative(
+        public static extern int BasisFunctionsFirstDerivative(
             int span_index,
             int degree,
             [In] double[] knot_vector,
             int knot_vector_count,
             double param_t,
-            [Out] double[] out_derivatives);
+            [Out] double[] out_derivatives,
+            int capacity);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_POLY_one_basis_function")]
         public static extern double OneBasisFunction(

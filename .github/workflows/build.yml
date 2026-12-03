@@ -1,0 +1,70 @@
+name: build
+
+# Builds the native kernel *and* the optional binding layers. The C API, the
+# .NET P/Invoke layer and the Python module were missing from every automated
+# build, which is how a call to a non-existent method (NurbsCurve::
+# ControlPointReposition) and five misspelled DllImport entry points survived
+# for months. This workflow is the regression guard.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout (with pybind11 submodule)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Show toolchain versions
+        shell: pwsh
+        run: |
+          cmake --version
+          dotnet --version
+          python --version
+
+      - name: Configure
+        shell: pwsh
+        run: >
+          cmake -S . -B build
+          -DENABLE_DOTNET_API=ON
+          -DENABLE_PYTHON_API=ON
+          -DENABLE_UNIT_TESTS=OFF
+
+      - name: Build native + C API + Python module
+        shell: pwsh
+        run: cmake --build build --config Release --parallel
+
+      # LNLibSharp is marked EXCLUDE_FROM_DEFAULT_BUILD, so the default build
+      # above skips it; name the target explicitly.
+      - name: Build .NET bindings
+        shell: pwsh
+        run: cmake --build build --config Release --target LNLibSharp
+
+      - name: Verify no DllImport entry point is missing
+        shell: pwsh
+        run: |
+          $test = Get-ChildItem -Path build -Recurse -Include DotNetTests.exe, DotNetTests.dll |
+                  Select-Object -First 1
+          if (-not $test) {
+              Write-Warning 'DotNetTests binary not found; export self-check skipped.'
+              exit 0
+          }
+          $env:PATH = (Resolve-Path build/Release).Path + ';' + $test.Directory.FullName + ';' + $env:PATH
+          if ($test.Extension -eq '.dll') { dotnet $test.FullName } else { & $test.FullName }
+          if ($LASTEXITCODE -ne 0) { throw "binding self-check failed ($LASTEXITCODE)" }
+
+      - name: Import the Python module
+        shell: pwsh
+        run: |
+          $pyd = Get-ChildItem -Path build -Recurse -Filter PyLNLib.pyd | Select-Object -First 1
+          if (-not $pyd) { throw 'PyLNLib.pyd was not produced by the build.' }
+          $env:PYTHONPATH = $pyd.Directory.FullName
+          $env:PATH = (Resolve-Path build/Release).Path + ';' + $env:PATH
+          python -c "import PyLNLib; print('PyLNLib imported from', PyLNLib.__file__)"

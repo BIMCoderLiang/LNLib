@@ -31,9 +31,9 @@ namespace LNLib
 		{
 			int degreeU = surface.DegreeU;
 			int degreeV = surface.DegreeV;
-			std::vector<double> knotVectorU = surface.KnotVectorU;
-			std::vector<double> knotVectorV = surface.KnotVectorV;
-			std::vector<std::vector<T>> controlPoints = surface.ControlPoints;
+			const auto& knotVectorU = surface.KnotVectorU;
+			const auto& knotVectorV = surface.KnotVectorV;
+			const auto& controlPoints = surface.ControlPoints;
 
 			VALIDATE_ARGUMENT(degreeU > 0, "degreeU", "Degree must be greater than zero.");
 			VALIDATE_ARGUMENT(degreeV > 0, "degreeV", "Degree must be greater than zero.");
@@ -198,9 +198,9 @@ namespace LNLib
 		{
 			int degreeU = surface.DegreeU;
 			int degreeV = surface.DegreeV;
-			std::vector<double> knotVectorU = surface.KnotVectorU;
-			std::vector<double> knotVectorV = surface.KnotVectorV;
-			std::vector<std::vector<T>> controlPoints = surface.ControlPoints;
+			const auto& knotVectorU = surface.KnotVectorU;
+			const auto& knotVectorV = surface.KnotVectorV;
+			const auto& controlPoints = surface.ControlPoints;
 
 			VALIDATE_ARGUMENT(derivative > 0, "derivative", "derivative must be greater than zero.");
 			VALIDATE_ARGUMENT_RANGE(minSpanIndexU, 0, maxSpanIndexU);
@@ -274,9 +274,9 @@ namespace LNLib
 		{
 			int degreeU = surface.DegreeU;
 			int degreeV = surface.DegreeV;
-			std::vector<double> knotVectorU = surface.KnotVectorU;
-			std::vector<double> knotVectorV = surface.KnotVectorV;
-			std::vector<std::vector<T>> controlPoints = surface.ControlPoints;
+			const auto& knotVectorU = surface.KnotVectorU;
+			const auto& knotVectorV = surface.KnotVectorV;
+			const auto& controlPoints = surface.ControlPoints;
 
 			VALIDATE_ARGUMENT(derivative > 0, "derivative", "derivative must be greater than zero.");
 			VALIDATE_ARGUMENT_RANGE(uv.GetU(), knotVectorU[0], knotVectorU[knotVectorU.size() - 1]);

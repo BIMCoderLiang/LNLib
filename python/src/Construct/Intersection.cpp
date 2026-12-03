@@ -17,7 +17,10 @@ void cstrIntersection(py::module_&m)
 {
     py::class_<LNLib::Intersection>(m, "Intersection")
         .def_static("ComputeRays", [](const LNLib::XYZ& point0, const LNLib::XYZ& vector0, const LNLib::XYZ& point1, const LNLib::XYZ& vector1) {
-        double param0, param1;
+        // ComputeRays leaves param0/param1 untouched on the Parallel path, so
+        // they must not be handed to Python as indeterminate values.
+        double param0 = 0.0;
+        double param1 = 0.0;
         LNLib::XYZ intersectPoint;
         LNLib::CurveCurveIntersectionType type = LNLib::Intersection::ComputeRays(point0, vector0, point1, vector1, param0, param1, intersectPoint);
         return py::make_tuple(type, param0, param1, intersectPoint);

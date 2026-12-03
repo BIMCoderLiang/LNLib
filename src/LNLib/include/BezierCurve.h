@@ -29,7 +29,7 @@ namespace LNLib
 		static void Check(const LN_BezierCurve<T>& curve)
 		{
 			int degree = curve.Degree;
-			std::vector<T> controlPoints = curve.ControlPoints;
+			const auto& controlPoints = curve.ControlPoints;
 
 			VALIDATE_ARGUMENT(degree > 0, "degree", "Degree must be greater than zero.");
 			VALIDATE_ARGUMENT(controlPoints.size() > 0, "controlPoints", "ControlPoints must contain one point at least.");
@@ -49,7 +49,7 @@ namespace LNLib
 			VALIDATE_ARGUMENT_RANGE(paramT, 0.0, 1.0);
 
 			int degree = curve.Degree;
-			std::vector<T> controlPoints = curve.ControlPoints;
+			const auto& controlPoints = curve.ControlPoints;
 
 			std::vector<double> bernsteinArray = Polynomials::AllBernstein(degree, paramT);
 			T temp;
@@ -73,6 +73,7 @@ namespace LNLib
 			VALIDATE_ARGUMENT_RANGE(paramT, 0.0, 1.0);
 
 			int degree = curve.Degree;
+			// Kept as a copy: the de Casteljau recursion works in place.
 			std::vector<T> temp = curve.ControlPoints;
 			for (int k = 1; k <= degree; k++)
 			{

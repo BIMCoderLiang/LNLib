@@ -105,7 +105,7 @@ double LNLIB_XYZ_sqr_length(XYZ_C xyz)
 	return vv.SqrLength();
 }
 
-double LNLIB_XYZ_angle_to(XYZ_C a, XYZ_C b, double epsilon)
+double LNLIB_XYZ_angle_to(XYZ_C a, XYZ_C b)
 {
 	LNLib::XYZ va(a.x, a.y, a.z);
 	LNLib::XYZ vb(b.x, b.y, b.z);

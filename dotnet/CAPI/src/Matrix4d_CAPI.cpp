@@ -35,7 +35,7 @@ Matrix4d_C LNLIB_MATRIX_create()
 }
 Matrix4d_C LNLIB_MATRIX_create_from_xyz(XYZ_C basis_x, XYZ_C basis_y, XYZ_C basis_z, XYZ_C origin)
 {
-	return FromMatrix4d(LNLib::Matrix4d::Matrix4d(ToXYZ(basis_x), ToXYZ(basis_y), ToXYZ(basis_z), ToXYZ(origin)));
+	return FromMatrix4d(LNLib::Matrix4d(ToXYZ(basis_x), ToXYZ(basis_y), ToXYZ(basis_z), ToXYZ(origin)));
 }
 
 Matrix4d_C LNLIB_MATRIX_create_translation(XYZ_C vector)
@@ -48,7 +48,7 @@ Matrix4d_C LNLIB_MATRIX_create_rotation(XYZ_C axis, double rad)
 	return FromMatrix4d(LNLib::Matrix4d::CreateRotation(ToXYZ(axis), rad));
 }
 
-Matrix4d_C LNLIB_MATRIX_create_rotation_at_point(const XYZ_C& origin, const XYZ_C& axis, double rad)
+Matrix4d_C LNLIB_MATRIX_create_rotation_at_point(XYZ_C origin, XYZ_C axis, double rad)
 {
 	return FromMatrix4d(LNLib::Matrix4d::CreateRotationAtPoint(ToXYZ(origin), ToXYZ(axis), rad));
 }

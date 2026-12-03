@@ -209,7 +209,7 @@ namespace LNLib
 		/// The NURBS Book 2nd Edition Page317
 		/// Split arc.
 		/// </summary>
-		static void SplitArc(const XYZ& start, const XYZ& projectPoint, double projectPointWeight, const XYZ& end, XYZ& insertPointAtStartSide, XYZ& splitPoint, XYZ& insertPointAtEndSide, double insertWeight);
+		static void SplitArc(const XYZ& start, const XYZ& projectPoint, double projectPointWeight, const XYZ& end, XYZ& insertPointAtStartSide, XYZ& splitPoint, XYZ& insertPointAtEndSide, double& insertWeight);
 
 		/// <summary>
 		/// The NURBS Book 2nd Edition Page317
@@ -265,7 +265,7 @@ namespace LNLib
 		/// Algorithm A9.9
 		/// Remove knots from curve by given bound.
 		/// </summary>
-		static void RemoveKnotsByGivenBound(const LN_NurbsCurve& curve, const std::vector<double> params, std::vector<double>& errors, double maxError, LN_NurbsCurve& result);
+		static void RemoveKnotsByGivenBound(const LN_NurbsCurve& curve, const std::vector<double>& params, std::vector<double>& errors, double maxError, LN_NurbsCurve& result);
 
 		/// <summary>
 		/// The NURBS Book 2nd Edition Page431

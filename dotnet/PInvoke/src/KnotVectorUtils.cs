@@ -13,6 +13,17 @@ using static LNLibSharp.LNLibDefinitions;
 
 namespace LNLibSharp
 {
+    /// <summary>
+    /// Knot vector utilities.
+    /// </summary>
+    /// <remarks>
+    /// Where a method returns an array it also takes a <c>capacity</c> argument
+    /// and returns the number of elements the result needs. Pass
+    /// <c>array.Length</c> as the capacity: if it is smaller than the required
+    /// count the array is left untouched (never partially filled), and the
+    /// return value tells you how much room to allocate. Passing a zero-length
+    /// array queries the size without writing anything.
+    /// </remarks>
     public static partial class LNLibKnotVectorUtils
     {
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_KV_get_continuity")]
@@ -22,6 +33,10 @@ namespace LNLibSharp
         int knot_vector_count,
         double knot);
 
+        /// <summary>
+        /// Rescales <paramref name="knot_vector"/> into [min, max].
+        /// <paramref name="result"/> must hold <paramref name="knot_vector_count"/> values.
+        /// </summary>
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_KV_rescale")]
         public static extern void Rescale(
             [In] double[] knot_vector,
@@ -36,19 +51,19 @@ namespace LNLibSharp
             int knot_vector_count);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_KV_get_knot_multiplicity_map")]
-        public static extern void GetKnotMultiplicityMap(
+        public static extern int GetKnotMultiplicityMap(
             [In] double[] knot_vector,
             int knot_vector_count,
-            [In, Out] ref int out_size,
             [Out] double[] out_keys,
-            [Out] int[] out_values);
+            [Out] int[] out_values,
+            int capacity);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_KV_get_internal_knot_multiplicity_map")]
-        public static extern void GetInternalKnotMultiplicityMap(
+        public static extern int GetInternalKnotMultiplicityMap(
             [In] double[] knot_vector,
             int knot_vector_count,
-            [In, Out] ref int out_size,
             [Out] double[] out_keys,
-            [Out] int[] out_values);
+            [Out] int[] out_values,
+            int capacity);
     }
 }

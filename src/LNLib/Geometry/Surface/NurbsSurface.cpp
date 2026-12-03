@@ -91,9 +91,9 @@ void  LNLib::NurbsSurface::Check(const LN_NurbsSurface& surface)
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
-	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	const auto& controlPoints = surface.ControlPoints;
 
 	VALIDATE_ARGUMENT(degreeU > 0, "degreeU", "Degree must be greater than zero.");
 	VALIDATE_ARGUMENT(degreeV > 0, "degreeU", "Degree must be greater than zero.");
@@ -258,9 +258,9 @@ double LNLib::NurbsSurface::Curvature(const LN_NurbsSurface& surface, SurfaceCur
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
-	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	const auto& controlPoints = surface.ControlPoints;
 
 	VALIDATE_ARGUMENT_RANGE(uv.GetU(), knotVectorU[0], knotVectorU[knotVectorU.size() - 1]);
 	VALIDATE_ARGUMENT_RANGE(uv.GetV(), knotVectorV[0], knotVectorV[knotVectorV.size() - 1]);
@@ -322,7 +322,7 @@ double LNLib::NurbsSurface::Curvature(const LN_NurbsSurface& surface, SurfaceCur
 
 LNLib::LN_BoundingBox3d LNLib::NurbsSurface::GetBoundingBox(const LN_NurbsSurface& surface)
 {
-	std::vector<std::vector<LNLib::XYZW>> controlPoints = surface.ControlPoints;
+	const auto& controlPoints = surface.ControlPoints;
 
 	LN_BoundingBox3d box0;
 	if (controlPoints.empty() || controlPoints[0].empty()) {
@@ -386,7 +386,7 @@ LNLib::LN_OrientedBoundingBox3d LNLib::NurbsSurface::GetOrientedBoundingBox(cons
 	obb.HalfExtents[1] = 0.0;
 	obb.HalfExtents[2] = 0.0;
 
-	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+	const auto& controlPoints = surface.ControlPoints;
 	if (controlPoints.empty() || controlPoints[0].empty()) return obb;
 
 	XYZ centroid(0, 0, 0);
@@ -443,9 +443,9 @@ LNLib::XYZ LNLib::NurbsSurface::Normal(const LN_NurbsSurface& surface, UV uv)
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
-	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	const auto& controlPoints = surface.ControlPoints;
 
 	VALIDATE_ARGUMENT_RANGE(uv.GetU(), knotVectorU[0], knotVectorU[knotVectorU.size() - 1]);
 	VALIDATE_ARGUMENT_RANGE(uv.GetV(), knotVectorV[0], knotVectorV[knotVectorV.size() - 1]);
@@ -458,8 +458,9 @@ void LNLib::NurbsSurface::Swap(const LN_NurbsSurface& surface, LN_NurbsSurface& 
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	// Kept as a copy: reversed in place below.
 	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
 
 	std::vector<std::vector<XYZW>> transposedControlPoints;
@@ -475,8 +476,9 @@ void LNLib::NurbsSurface::Reverse(const LN_NurbsSurface& surface, SurfaceDirecti
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	// Kept as a copy: rows are swapped in place below.
 	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
 
 	result.DegreeU = degreeU;
@@ -549,9 +551,9 @@ void LNLib::NurbsSurface::InsertKnot(const LN_NurbsSurface& surface, double inse
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
-	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	const auto& controlPoints = surface.ControlPoints;
 
 	if (isUDirection)
 	{
@@ -700,9 +702,9 @@ void LNLib::NurbsSurface::RefineKnotVector(const LN_NurbsSurface& surface, const
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
-	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	const auto& controlPoints = surface.ControlPoints;
 
 	VALIDATE_ARGUMENT(insertKnotElements.size() > 0, "insertKnotElements", "insertKnotElements size must be greater than zero.");
 
@@ -758,9 +760,9 @@ std::vector<LNLib::LN_NurbsSurface> LNLib::NurbsSurface::DecomposeToBeziers(cons
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
-	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	const auto& controlPoints = surface.ControlPoints;
 
 	int rows = controlPoints.size();
 	int columns = controlPoints[0].size();
@@ -958,9 +960,9 @@ void LNLib::NurbsSurface::RemoveKnot(const LN_NurbsSurface& surface, double remo
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
-	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	const auto& controlPoints = surface.ControlPoints;
 
 	if (isUDirection)
 	{
@@ -1025,9 +1027,9 @@ void LNLib::NurbsSurface::ElevateDegree(const LN_NurbsSurface& surface, int time
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
-	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	const auto& controlPoints = surface.ControlPoints;
 
 	VALIDATE_ARGUMENT(times > 0, "times", "Times must be greater than zero.");
 
@@ -1087,9 +1089,9 @@ bool LNLib::NurbsSurface::ReduceDegree(const LN_NurbsSurface& surface, bool isUD
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
-	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	const auto& controlPoints = surface.ControlPoints;
 
 	std::vector<double> tempKnotVector;
 	std::vector<std::vector<XYZW>> tempControlPoints;
@@ -1157,9 +1159,9 @@ void LNLib::NurbsSurface::EquallyTessellate(const LN_NurbsSurface& surface, std:
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
-	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	const auto& controlPoints = surface.ControlPoints;
 
 	std::vector<double> uniqueKvU = knotVectorU;
 	uniqueKvU.erase(unique(uniqueKvU.begin(), uniqueKvU.end()), uniqueKvU.end());
@@ -1267,9 +1269,9 @@ LNLib::UV LNLib::NurbsSurface::GetParamOnSurface(const LN_NurbsSurface& surface,
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
-	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	const auto& controlPoints = surface.ControlPoints;
 
 	double minU = knotVectorU[0];
 	double maxU = knotVectorU[knotVectorU.size() - 1];
@@ -1391,9 +1393,9 @@ std::vector<LNLib::UV> LNLib::NurbsSurface::GetAllParamsOnSurface(const LN_Nurbs
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
-	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	const auto& controlPoints = surface.ControlPoints;
 
 	double minU = knotVectorU[0];
 	double maxU = knotVectorU[knotVectorU.size() - 1];
@@ -1551,8 +1553,8 @@ std::vector<LNLib::UV> LNLib::NurbsSurface::GetAllParamsOnSurface(const LN_Nurbs
 
 LNLib::UV LNLib::NurbsSurface::GetParamOnSurfaceByGSA(const LN_NurbsSurface& surface, const XYZ& givenPoint)
 {
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
 	
 	double minU = knotVectorU[0];
 	double maxU = knotVectorU[knotVectorU.size() - 1];
@@ -1638,8 +1640,8 @@ LNLib::UV LNLib::NurbsSurface::GetParamOnSurfaceByGSA(const LN_NurbsSurface& sur
 
 void LNLib::NurbsSurface::Reparametrize(const LN_NurbsSurface& surface, double minU, double maxU, double minV, double maxV, LN_NurbsSurface& result)
 {
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
 
 	if ((MathUtils::IsAlmostEqualTo(minU, knotVectorU[0]) && MathUtils::IsAlmostEqualTo(maxU, knotVectorU[knotVectorU.size() - 1])) ||
 		(MathUtils::IsAlmostEqualTo(minV, knotVectorV[0]) && MathUtils::IsAlmostEqualTo(maxV, knotVectorV[knotVectorV.size() - 1])))
@@ -1660,9 +1662,9 @@ bool LNLib::NurbsSurface::GetUVTangent(const LN_NurbsSurface& surface, const UV 
 {
 	int degreeU = surface.DegreeU;
 	int degreeV = surface.DegreeV;
-	std::vector<double> knotVectorU = surface.KnotVectorU;
-	std::vector<double> knotVectorV = surface.KnotVectorV;
-	std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+	const auto& knotVectorU = surface.KnotVectorU;
+	const auto& knotVectorV = surface.KnotVectorV;
+	const auto& controlPoints = surface.ControlPoints;
 
 	std::vector<std::vector<XYZ>> derivatives = ComputeRationalSurfaceDerivatives(surface, 1, param);
 	XYZ Su = derivatives[1][0];
@@ -1765,12 +1767,12 @@ bool LNLib::NurbsSurface::CreateCylindricalSurface(const XYZ& origin, const XYZ&
 void LNLib::NurbsSurface::CreateRuledSurface(const LN_NurbsCurve& curve0, const LN_NurbsCurve& curve1, LN_NurbsSurface& surface)
 {
 	int degree0 = curve0.Degree;
-	std::vector<double> knotVector0 = curve0.KnotVector;
-	std::vector<XYZW> controlPoints0 = curve0.ControlPoints;
+	const auto& knotVector0 = curve0.KnotVector;
+	const auto& controlPoints0 = curve0.ControlPoints;
 
 	int degree1 = curve1.Degree;
-	std::vector<double> knotVector1 = curve1.KnotVector;
-	std::vector<XYZW> controlPoints1 = curve1.ControlPoints;
+	const auto& knotVector1 = curve1.KnotVector;
+	const auto& controlPoints1 = curve1.ControlPoints;
 
 	int k0Size = knotVector0.size();
 	int k1Size = knotVector1.size();
@@ -2148,7 +2150,8 @@ void LNLib::NurbsSurface::GlobalInterpolation(
 	const std::vector<std::vector<XYZ>>& throughPoints,
 	int degreeU,
 	int degreeV,
-	LN_NurbsSurface& surface)
+	LN_NurbsSurface& surface,
+	const std::vector<double>& paramsU, const std::vector<double>& paramsV)
 {
 	VALIDATE_ARGUMENT(
 		throughPoints.size() > 0,
@@ -2194,17 +2197,23 @@ void LNLib::NurbsSurface::GlobalInterpolation(
 	std::vector<double> uk;
 	std::vector<double> vl;
 
-	Interpolation::GetSurfaceMeshParameterization(
-		throughPoints, uk, vl);
+	if (paramsU.size() == 0 || paramsV.size() == 0)
+	{
+		Interpolation::GetSurfaceMeshParameterization(throughPoints, uk, vl);
+	}
+	else
+	{
+		VALIDATE_ARGUMENT(paramsU.size() == rows, "paramsU", "ParamsU size must be equal to throughPoints size.");
+		uk = paramsU;
 
-	std::vector<std::vector<XYZW>> controlPoints(
-		rows, std::vector<XYZW>(cols));
+		VALIDATE_ARGUMENT(paramsV.size() == cols, "paramsV", "ParamsV size must be equal to throughPoints[0] size.");
+		vl = paramsV;
+	}
 
-	std::vector<double> knotVectorU =
-		Interpolation::AverageKnotVector(degreeU, uk);
+	std::vector<std::vector<XYZW>> controlPoints(rows, std::vector<XYZW>(cols));
 
-	std::vector<double> knotVectorV =
-		Interpolation::AverageKnotVector(degreeV, vl);
+	std::vector<double> knotVectorU = Interpolation::AverageKnotVector(degreeU, uk);
+	std::vector<double> knotVectorV = Interpolation::AverageKnotVector(degreeV, vl);
 
 	for (int j = 0; j < cols; j++)
 	{
@@ -2216,8 +2225,7 @@ void LNLib::NurbsSurface::GlobalInterpolation(
 		}
 
 		LN_NurbsCurve tc;
-		NurbsCurve::GlobalInterpolation(
-			degreeU, temp, tc);
+		NurbsCurve::GlobalInterpolation(degreeU, temp, tc);
 
 		for (int i = 0; i < rows; i++)
 		{
@@ -2235,9 +2243,7 @@ void LNLib::NurbsSurface::GlobalInterpolation(
 		}
 
 		LN_NurbsCurve tc;
-
-		NurbsCurve::GlobalInterpolation(
-			degreeV, temp, tc);
+		NurbsCurve::GlobalInterpolation(degreeV, temp, tc);
 
 		for (int j = 0; j < cols; j++)
 		{
@@ -2248,8 +2254,8 @@ void LNLib::NurbsSurface::GlobalInterpolation(
 	surface.DegreeU = degreeU;
 	surface.DegreeV = degreeV;
 
-	surface.KnotVectorU = knotVectorU;
-	surface.KnotVectorV = knotVectorV;
+	surface.KnotVectorU = std::move(knotVectorU);
+	surface.KnotVectorV = std::move(knotVectorV);
 
 	surface.ControlPoints = controlPoints;
 }
@@ -2531,12 +2537,12 @@ bool LNLib::NurbsSurface::GlobalApproximation(
 bool LNLib::NurbsSurface::CreateSwungSurface(const LN_NurbsCurve& profile, const LN_NurbsCurve& trajectory, double scale, LN_NurbsSurface& surface)
 {
 	int pDegree = profile.Degree;
-	std::vector<double> pKnotVector = profile.KnotVector;
-	std::vector<XYZW> pControlPoints = profile.ControlPoints;
+	const auto& pKnotVector = profile.KnotVector;
+	const auto& pControlPoints = profile.ControlPoints;
 
 	int tDegree = trajectory.Degree;
-	std::vector<double> tKnotVector = trajectory.KnotVector;
-	std::vector<XYZW> tControlPoints = trajectory.ControlPoints;
+	const auto& tKnotVector = trajectory.KnotVector;
+	const auto& tControlPoints = trajectory.ControlPoints;
 
 	int size = tControlPoints.size();
 	int degreeU = pDegree;
@@ -2733,12 +2739,12 @@ void LNLib::NurbsSurface::CreateGeneralizedTranslationalSweepSurface(const LN_Nu
 {
 	int degreeU = profile.Degree;
 	const std::vector<double>& knotVectorU = profile.KnotVector;
-	std::vector<XYZW> profileControlPoints = profile.ControlPoints;
+	const auto& profileControlPoints = profile.ControlPoints;
 	int n = profileControlPoints.size() - 1;
 
 	int degreeV = trajectory.Degree;
 	const std::vector<double>& knotVectorV = trajectory.KnotVector;
-	std::vector<XYZW> trajectoryControlPoints = trajectory.ControlPoints;
+	const auto& trajectoryControlPoints = trajectory.ControlPoints;
 	int m = trajectoryControlPoints.size() - 1;
 
 	std::vector<std::vector<XYZW>> controlPoints(n + 1, std::vector<XYZW>(m + 1));
@@ -3592,9 +3598,9 @@ LNLib::LN_Mesh LNLib::NurbsSurface::Triangulate(const LN_NurbsSurface& surface, 
 
 		int degreeU = surface.DegreeU;
 		int degreeV = surface.DegreeV;
-		std::vector<double> knotVectorU = surface.KnotVectorU;
-		std::vector<double> knotVectorV = surface.KnotVectorV;
-		std::vector<std::vector<XYZW>> controlPoints = surface.ControlPoints;
+		const auto& knotVectorU = surface.KnotVectorU;
+		const auto& knotVectorV = surface.KnotVectorV;
+		const auto& controlPoints = surface.ControlPoints;
 
 		double umin = knotVectorU[0];
 		double umax = knotVectorU[knotVectorU.size() - 1];

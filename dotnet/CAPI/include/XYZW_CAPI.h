@@ -9,7 +9,7 @@
  */
 
 #pragma once
-#include "LNLibDefinitions.h"
+#include "CAPIDefinitions.h"
 #include "XYZ_CAPI.h"
 #include "XYZW.h"
 
@@ -19,23 +19,23 @@ extern "C" {
 
 typedef struct { double wx, wy, wz, w; } XYZW_C;
 
-LNLIB_EXPORT XYZW_C LNLIB_XYZW_create(double wx, double wy, double wz, double w);
-LNLIB_EXPORT XYZW_C LNLIB_XYZW_create_from_xyz(XYZ_C xyz, double w);
+LNLIB_CAPI_EXPORT XYZW_C LNLIB_XYZW_create(double wx, double wy, double wz, double w);
+LNLIB_CAPI_EXPORT XYZW_C LNLIB_XYZW_create_from_xyz(XYZ_C xyz, double w);
 
-LNLIB_EXPORT double LNLIB_XYZW_get_wx(XYZW_C xyzw);
-LNLIB_EXPORT double LNLIB_XYZW_get_wy(XYZW_C xyzw);
-LNLIB_EXPORT double LNLIB_XYZW_get_wz(XYZW_C xyzw);
-LNLIB_EXPORT double LNLIB_XYZW_get_w(XYZW_C xyzw);
-LNLIB_EXPORT XYZW_C LNLIB_XYZW_set_w(XYZW_C xyzw, double w);
+LNLIB_CAPI_EXPORT double LNLIB_XYZW_get_wx(XYZW_C xyzw);
+LNLIB_CAPI_EXPORT double LNLIB_XYZW_get_wy(XYZW_C xyzw);
+LNLIB_CAPI_EXPORT double LNLIB_XYZW_get_wz(XYZW_C xyzw);
+LNLIB_CAPI_EXPORT double LNLIB_XYZW_get_w(XYZW_C xyzw);
+LNLIB_CAPI_EXPORT XYZW_C LNLIB_XYZW_set_w(XYZW_C xyzw, double w);
 
-LNLIB_EXPORT XYZ_C	LNLIB_XYZW_to_xyz(XYZW_C xyzw, int divideWeight);
-LNLIB_EXPORT int	LNLIB_XYZW_is_almost_equal(XYZW_C a, XYZW_C b, double epsilon);
-LNLIB_EXPORT double LNLIB_XYZW_distance(XYZW_C a, XYZW_C b);
+LNLIB_CAPI_EXPORT XYZ_C	LNLIB_XYZW_to_xyz(XYZW_C xyzw, int divideWeight);
+LNLIB_CAPI_EXPORT int	LNLIB_XYZW_is_almost_equal(XYZW_C a, XYZW_C b, double epsilon);
+LNLIB_CAPI_EXPORT double LNLIB_XYZW_distance(XYZW_C a, XYZW_C b);
 
-LNLIB_EXPORT XYZW_C LNLIB_XYZW_add(XYZW_C a, XYZW_C b);
-LNLIB_EXPORT XYZW_C LNLIB_XYZW_subtract(XYZW_C a, XYZW_C b);
-LNLIB_EXPORT XYZW_C LNLIB_XYZW_multiply(XYZW_C a, double scalar);
-LNLIB_EXPORT XYZW_C LNLIB_XYZW_divide(XYZW_C a, double scalar);
+LNLIB_CAPI_EXPORT XYZW_C LNLIB_XYZW_add(XYZW_C a, XYZW_C b);
+LNLIB_CAPI_EXPORT XYZW_C LNLIB_XYZW_subtract(XYZW_C a, XYZW_C b);
+LNLIB_CAPI_EXPORT XYZW_C LNLIB_XYZW_multiply(XYZW_C a, double scalar);
+LNLIB_CAPI_EXPORT XYZW_C LNLIB_XYZW_divide(XYZW_C a, double scalar);
 
 #ifdef __cplusplus
 }

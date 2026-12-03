@@ -9,7 +9,7 @@
  */
 
 #pragma once
-#include "LNLibDefinitions.h"
+#include "CAPIDefinitions.h"
 #include "LNEnums_CAPI.h"
 #include "XYZ_CAPI.h"
 
@@ -17,7 +17,7 @@
 extern "C" {
 #endif
 
-LNLIB_EXPORT LNLIB_ENUMS_CurveCurveIntersectionType_C LNLIB_INTERSECT_compute_rays(
+LNLIB_CAPI_EXPORT LNLIB_ENUMS_CurveCurveIntersectionType_C LNLIB_INTERSECT_compute_rays(
     XYZ_C point_0, XYZ_C vector_0,
     XYZ_C point_1, XYZ_C vector_1,
     double* param_0,
@@ -25,7 +25,7 @@ LNLIB_EXPORT LNLIB_ENUMS_CurveCurveIntersectionType_C LNLIB_INTERSECT_compute_ra
     XYZ_C* intersect_point);
 
 
-LNLIB_EXPORT LNLIB_ENUMS_LinePlaneIntersectionType_C LNLIB_INTERSECT_compute_line_and_plane(
+LNLIB_CAPI_EXPORT LNLIB_ENUMS_LinePlaneIntersectionType_C LNLIB_INTERSECT_compute_line_and_plane(
     XYZ_C normal,
     XYZ_C point_on_plane,
     XYZ_C point_on_line,

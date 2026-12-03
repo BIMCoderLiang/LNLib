@@ -21,7 +21,7 @@ namespace LNLibSharp
 
     public static partial class LNLibXYZ
     {
-        [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_XYZreate")]
+        [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_XYZ_create")]
         public static extern XYZ Create(double x, double y, double z);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_XYZ_get_x")]
@@ -58,7 +58,7 @@ namespace LNLibSharp
         public static extern double SqrLength(XYZ xyz);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_XYZ_angle_to")]
-        public static extern double AngleTo(XYZ a, XYZ b, double epsilon);
+        public static extern double AngleTo(XYZ a, XYZ b);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_XYZ_normalize")]
         public static extern XYZ Normalize(XYZ xyz);
@@ -75,7 +75,7 @@ namespace LNLibSharp
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_XYZ_dot_product")]
         public static extern double DotProduct(XYZ a, XYZ b);
 
-        [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_XYZross_product")]
+        [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_XYZ_cross_product")]
         public static extern XYZ CrossProduct(XYZ a, XYZ b);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_XYZ_distance")]
@@ -87,7 +87,7 @@ namespace LNLibSharp
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_XYZ_divide")]
         public static extern XYZ Divide(XYZ xyz, double scalar);
 
-        [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_XYZreate_random_orthogonal")]
+        [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_XYZ_create_random_orthogonal")]
         public static extern XYZ CreateRandomOrthogonal(XYZ xyz);
     }
 }

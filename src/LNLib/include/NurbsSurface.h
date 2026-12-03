@@ -196,9 +196,11 @@ namespace LNLib
 		/// <summary>
 		/// The NURBS Book 2nd Edition Page380
 		/// Algorithm A9.4
-		/// Global surface interpolation.
+		/// Global surface interpolation
+		/// Or by Defined Parameters (proposed by Roland Fetting).
 		/// </summary>
-		static void GlobalInterpolation(const std::vector<std::vector<XYZ>>& throughPoints, int degreeU, int degreeV, LN_NurbsSurface& surface);
+		static void GlobalInterpolation(const std::vector<std::vector<XYZ>>& throughPoints, int degreeU, int degreeV, LN_NurbsSurface& surface,
+										const std::vector<double>& paramsU = {}, const std::vector<double>& paramsV = {});
 
 		/// <summary>
 		/// The NURBS Book 2nd Edition Page404

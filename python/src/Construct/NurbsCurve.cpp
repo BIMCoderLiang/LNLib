@@ -123,15 +123,20 @@ void cstrNurbsCurve(py::module_&m)
         return py::make_tuple(ret, result);
             })
         .def_static("CreateOneConicArc", [](const LNLib::XYZ& start, const LNLib::XYZ& startTangent, const LNLib::XYZ& end, const LNLib::XYZ& endTangent, const LNLib::XYZ& pointOnConic) {
-        LNLib::XYZ projectPoint;
-        double projectPointWeight;
+        // Initialised because CreateOneConicArc can return false without
+        // assigning them; the tuple must not carry indeterminate values.
+        LNLib::XYZ projectPoint(0.0, 0.0, 0.0);
+        double projectPointWeight = 0.0;
         bool ret = LNLib::NurbsCurve::CreateOneConicArc(start, startTangent, end, endTangent, pointOnConic, projectPoint, projectPointWeight);
         return py::make_tuple(ret, projectPoint, projectPointWeight);
             })
-        .def_static("SplitArc", [](const LNLib::XYZ& start, const LNLib::XYZ& projectPoint, double projectPointWeight, const LNLib::XYZ& end, double insertWeight) {
+        .def_static("SplitArc", [](const LNLib::XYZ& start, const LNLib::XYZ& projectPoint, double projectPointWeight, const LNLib::XYZ& end) {
         LNLib::XYZ insertPointAtStartSide, splitPoint, insertPointAtEndSide;
+        // insertWeight is an output of SplitArc, not an input: the C++ API takes
+        // it by reference and overwrites it.
+        double insertWeight = 0.0;
         LNLib::NurbsCurve::SplitArc(start, projectPoint, projectPointWeight, end, insertPointAtStartSide, splitPoint, insertPointAtEndSide, insertWeight);
-        return py::make_tuple(insertPointAtStartSide, splitPoint, insertPointAtEndSide);
+        return py::make_tuple(insertPointAtStartSide, splitPoint, insertPointAtEndSide, insertWeight);
             })
         .def_static("CreateOpenConic", [](const LNLib::XYZ& start, const LNLib::XYZ& startTangent, const LNLib::XYZ& end, const LNLib::XYZ& endTangent, const LNLib::XYZ& pointOnConic) {
         LNLib::LN_NurbsCurve result;
@@ -166,7 +171,9 @@ void cstrNurbsCurve(py::module_&m)
         .def_static("ComputerRemoveKnotErrorBound", &LNLib::NurbsCurve::ComputerRemoveKnotErrorBound)
         .def_static("RemoveKnotsByGivenBound", [](const LNLib::LN_NurbsCurve& curve, const std::vector<double>& params, double maxError) {
         LNLib::LN_NurbsCurve result;
-        std::vector<double> errors;
+        // RemoveKnotsByGivenBound requires errors to be pre-sized to
+        // params.size(); an empty vector made every call throw.
+        std::vector<double> errors(params.size());
         LNLib::NurbsCurve::RemoveKnotsByGivenBound(curve, params, errors, maxError, result);
         return py::make_tuple(errors, result);
             })
@@ -189,7 +196,9 @@ void cstrNurbsCurve(py::module_&m)
         .def_static("ProjectNormal", &LNLib::NurbsCurve::ProjectNormal)
         .def_static("ControlPointReposition", [](const LNLib::LN_NurbsCurve& curve, double parameter, int moveIndex, LNLib::XYZ moveDirection, double moveDistance) {
         LNLib::LN_NurbsCurve result;
-        bool ret = LNLib::NurbsCurve::ControlPointReposition(curve, parameter, moveIndex, moveDirection, moveDistance, result);
+        // The C++ entry point is named MoveControlPoint; the old name
+        // ControlPointReposition does not exist and did not compile.
+        bool ret = LNLib::NurbsCurve::MoveControlPoint(curve, parameter, moveIndex, moveDirection, moveDistance, result);
         return py::make_tuple(ret, result);
             })
         .def_static("WeightModification", [](const LNLib::LN_NurbsCurve& curve, double parameter, int moveIndex, double moveDistance) {

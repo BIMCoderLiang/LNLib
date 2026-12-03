@@ -9,6 +9,7 @@
  */
 
 #include <pybind11/pybind11.h>
+#include <pybind11/stl.h>
 #include "LNObject.h"
 #include "NurbsSurface.h"
 

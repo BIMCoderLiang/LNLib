@@ -29,8 +29,8 @@ namespace LNLib
 		static void Check(const LN_BsplineCurve<T>& curve)
 		{
 			int degree = curve.Degree;
-			std::vector<double> knotVector = curve.KnotVector;
-			std::vector<T> controlPoints = curve.ControlPoints;
+			const auto& knotVector = curve.KnotVector;
+			const auto& controlPoints = curve.ControlPoints;
 
 			VALIDATE_ARGUMENT(degree > 0, "degree", "Degree must be greater than zero.");
 			VALIDATE_ARGUMENT(knotVector.size() > 0, "knotVector", "KnotVector size must be greater than zero.");
@@ -74,8 +74,8 @@ namespace LNLib
 		static std::vector<T> ComputeDerivatives(const LN_BsplineCurve<T>& curve, int derivative, double paramT)
 		{
 			int degree = curve.Degree;
-			std::vector<double> knotVector = curve.KnotVector;
-			std::vector<T> controlPoints = curve.ControlPoints;
+			const auto& knotVector = curve.KnotVector;
+			const auto& controlPoints = curve.ControlPoints;
 
 			VALIDATE_ARGUMENT(derivative > 0, "derivative", "derivative must be greater than zero.");
 			VALIDATE_ARGUMENT_RANGE(paramT, knotVector[0], knotVector[knotVector.size() - 1]);				
@@ -109,8 +109,8 @@ namespace LNLib
 			VALIDATE_ARGUMENT_RANGE(minSpanIndex, 0, maxSpanIndex);
 
 			int degree = curve.Degree;
-			std::vector<double> knotVector = curve.KnotVector;
-			std::vector<T> controlPoints = curve.ControlPoints;
+			const auto& knotVector = curve.KnotVector;
+			const auto& controlPoints = curve.ControlPoints;
 
 			int range = maxSpanIndex - minSpanIndex;
 			std::vector<std::vector<T>> PK(derivative + 1, std::vector<T>(range + 1));
@@ -139,8 +139,8 @@ namespace LNLib
 		static std::vector<T> ComputeDerivativesByAllBasisFunctions(const LN_BsplineCurve<T>& curve, int derivative, double paramT)
 		{
 			int degree = curve.Degree;
-			std::vector<double> knotVector = curve.KnotVector;
-			std::vector<T> controlPoints = curve.ControlPoints;
+			const auto& knotVector = curve.KnotVector;
+			const auto& controlPoints = curve.ControlPoints;
 
 			VALIDATE_ARGUMENT(derivative > 0, "derivative", "derivative must be greater than zero.");
 			VALIDATE_ARGUMENT_RANGE(paramT, knotVector[0], knotVector[knotVector.size() - 1]);

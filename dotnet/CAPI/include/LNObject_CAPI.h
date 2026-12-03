@@ -9,7 +9,7 @@
  */
 
 #pragma once
-#include "LNLibDefinitions.h"
+#include "CAPIDefinitions.h"
 #include "UV_CAPI.h"
 #include "XYZ_CAPI.h"
 

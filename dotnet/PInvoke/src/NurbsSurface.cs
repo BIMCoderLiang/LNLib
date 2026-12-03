@@ -40,7 +40,8 @@ namespace LNLibSharp
             LN_NurbsSurface surface,
             int derivative_order,
             UV uv,
-            [Out] XYZ[] out_derivatives);
+            [Out] XYZ[] out_derivatives,
+            int capacity);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_NURBSSUR_compute_rational_surface_first_order_derivative")]
         public static extern void ComputeRationalSurfaceFirstOrderDerivative(
@@ -88,6 +89,10 @@ namespace LNLibSharp
             int is_u_direction,
             out LN_NurbsSurface out_surface);
 
+        /// <summary>
+        /// Decomposes the surface into Bezier patches.
+        /// </summary>
+        /// <returns>The total patch count, which may exceed <paramref name="max_patches"/>.</returns>
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_NURBSSUR_decompose_to_beziers")]
         public static extern int DecomposeToBeziers(
             LN_NurbsSurface surface,
@@ -115,12 +120,17 @@ namespace LNLibSharp
             int is_u_direction,
             out LN_NurbsSurface out_surface);
 
+        /// <summary>
+        /// Tessellates the surface into equally spaced points and their UVs.
+        /// Both arrays must hold <paramref name="capacity"/> elements.
+        /// </summary>
+        /// <returns>The required element count.</returns>
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_NURBSSUR_equally_tessellate")]
-        public static extern void EquallyTessellate(
+        public static extern int EquallyTessellate(
             LN_NurbsSurface surface,
             [Out] XYZ[] out_points,
             [Out] UV[] out_uvs,
-            int max_count);
+            int capacity);
 
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_NURBSSUR_is_closed")]
         public static extern int IsClosed(
@@ -186,6 +196,14 @@ namespace LNLibSharp
             LN_NurbsCurve profile,
             out LN_NurbsSurface out_surface);
 
+        /// <summary>
+        /// Computes control points after a non-uniform scaling.
+        /// </summary>
+        /// <remarks>
+        /// <paramref name="output_control_points"/> is a native buffer owned by
+        /// the caller. Release it with <see cref="LNLibMemory.Free"/> when done;
+        /// it must NOT be freed with <see cref="System.Runtime.InteropServices.Marshal.FreeHGlobal"/>.
+        /// </remarks>
         [DllImport(LNLIB_CAPI_DLL, CallingConvention = CallingConvention.Cdecl, EntryPoint = "LNLIB_NURBSSUR_non_uniform_scaling_query_size")]
         public static extern void NonUniformScalingQuerySize(
             [In] XYZW[] control_points,

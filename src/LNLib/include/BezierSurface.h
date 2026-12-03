@@ -30,7 +30,7 @@ namespace LNLib {
 		{
 			int degreeU = surface.DegreeU;
 			int degreeV = surface.DegreeV;
-			std::vector<T> controlPoints = surface.ControlPoints;
+			const auto& controlPoints = surface.ControlPoints;
 
 			VALIDATE_ARGUMENT(degreeU > 0, "degreeU", "Degree must be greater than zero.");
 			VALIDATE_ARGUMENT(degreeV > 0, "degreeV", "Degree must be greater than zero.");
@@ -63,7 +63,7 @@ namespace LNLib {
 
 			int degreeU = surface.DegreeU;
 			int degreeV = surface.DegreeV;
-			std::vector<std::vector<T>> controlPoints = surface.ControlPoints;
+			const auto& controlPoints = surface.ControlPoints;
 
 			T point;
 			std::vector<T> temp(degreeU + 1);

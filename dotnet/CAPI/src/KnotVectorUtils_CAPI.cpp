@@ -10,8 +10,36 @@
 
 #include "KnotVectorUtils_CAPI.h"
 #include "KnotVectorUtils.h"
-#include <vector>
+#include <algorithm>
+#include <cstddef>
+#include <cstring>
 #include <map>
+#include <vector>
+
+namespace
+{
+	// Turns a knot -> multiplicity map into the two parallel arrays the C ABI
+	// exposes, preserving the map's ascending knot order.
+	int CopyMultiplicityMap(
+		const std::map<double, int>& map,
+		double* out_keys,
+		int* out_values,
+		int capacity)
+	{
+		const int required = static_cast<int>(map.size());
+		if (out_keys == nullptr || out_values == nullptr || capacity < required) {
+			return required;
+		}
+
+		int i = 0;
+		for (const auto& pair : map) {
+			out_keys[i] = pair.first;
+			out_values[i] = pair.second;
+			++i;
+		}
+		return required;
+	}
+}
 
 int LNLIB_KV_get_continuity(
 	int degree,
@@ -30,9 +58,15 @@ void LNLIB_KV_rescale(
 	double max,
 	double* result)
 {
+	if (result == nullptr || knot_vector_count <= 0) {
+		return;
+	}
 	std::vector<double> kv(knot_vector, knot_vector + knot_vector_count);
 	auto res = LNLib::KnotVectorUtils::Rescale(kv, min, max);
-	std::memcpy(result, res.data(), knot_vector_count * sizeof(double));
+	// Rescale preserves the value count, so this never overruns the caller's
+	// buffer. Guard anyway rather than trusting the invariant blindly.
+	const std::size_t count = (std::min)(static_cast<std::size_t>(knot_vector_count), res.size());
+	std::memcpy(result, res.data(), count * sizeof(double));
 }
 
 int LNLIB_KV_is_uniform(
@@ -43,38 +77,26 @@ int LNLIB_KV_is_uniform(
 	return LNLib::KnotVectorUtils::IsUniform(kv) ? 1 : 0;
 }
 
-void LNLIB_KV_get_knot_multiplicity_map(
+int LNLIB_KV_get_knot_multiplicity_map(
 	const double* knot_vector,
 	int knot_vector_count,
-	int* out_size,
 	double* out_keys,
-	int* out_values)
+	int* out_values,
+	int capacity)
 {
 	std::vector<double> kv(knot_vector, knot_vector + knot_vector_count);
 	auto map = LNLib::KnotVectorUtils::GetKnotMultiplicityMap(kv);
-	*out_size = static_cast<int>(map.size());
-	int i = 0;
-	for (const auto& pair : map) {
-		out_keys[i] = pair.first;
-		out_values[i] = pair.second;
-		++i;
-	}
+	return CopyMultiplicityMap(map, out_keys, out_values, capacity);
 }
 
-void LNLIB_KV_get_internal_knot_multiplicity_map(
+int LNLIB_KV_get_internal_knot_multiplicity_map(
 	const double* knot_vector,
 	int knot_vector_count,
-	int* out_size,
 	double* out_keys,
-	int* out_values)
+	int* out_values,
+	int capacity)
 {
 	std::vector<double> kv(knot_vector, knot_vector + knot_vector_count);
 	auto map = LNLib::KnotVectorUtils::GetInternalKnotMultiplicityMap(kv);
-	*out_size = static_cast<int>(map.size());
-	int i = 0;
-	for (const auto& pair : map) {
-		out_keys[i] = pair.first;
-		out_values[i] = pair.second;
-		++i;
-	}
+	return CopyMultiplicityMap(map, out_keys, out_values, capacity);
 }

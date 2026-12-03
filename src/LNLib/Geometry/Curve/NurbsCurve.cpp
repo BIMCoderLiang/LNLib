@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Author:
  * 2023/06/08 - Yuqing Liang (BIMCoder Liang)
  * bim.frankliang@foxmail.com
@@ -119,8 +119,8 @@ namespace LNLib
 	void OffsetByTillerAndHanson(const LN_NurbsCurve& curve, double offset, LN_NurbsCurve& result)
 	{
 		int degree = curve.Degree;
-		std::vector<double> knotVector = curve.KnotVector;
-		std::vector<XYZW> controlPoints = curve.ControlPoints;
+		const auto& knotVector = curve.KnotVector;
+		const auto& controlPoints = curve.ControlPoints;
 
 		if (MathUtils::IsAlmostEqualTo(offset, 0.0))
 		{
@@ -262,25 +262,17 @@ std::vector<LNLib::XYZ> LNLib::NurbsCurve::ComputeRationalCurveDerivatives(const
 	std::vector<LNLib::XYZ> derivatives(derivative + 1);
 	std::vector<XYZW> ders = BsplineCurve::ComputeDerivatives(curve, derivative, paramT);
 
-	std::vector<XYZ> Aders(derivative + 1);
-	for (int i = 0; i < ders.size(); i++)
-	{
-		Aders[i] = ders[i].ToXYZ(false);
-	}
-	std::vector<double> wders(derivative + 1);
-	for (int i = 0; i < ders.size(); i++)
-	{
-		wders[i] = ders[i].GetW();
-	}
-
+	// The homogeneous derivatives are read in place. Copying them first into two
+	// more temporary vectors (Aders / wders) allocated twice on every call, and
+	// this function sits inside the arc-length and curvature integrators.
 	for (int k = 0; k <= derivative; k++)
 	{
-		XYZ v = Aders[k];
+		XYZ v = ders[k].ToXYZ(false);
 		for (int i = 1; i <= k; i++)
 		{
-			v = v - MathUtils::Binomial(k, i) * wders[i] * derivatives[k - i];
+			v = v - MathUtils::Binomial(k, i) * ders[i].GetW() * derivatives[k - i];
 		}
-		derivatives[k] = v / wders[0];
+		derivatives[k] = v / ders[0].GetW();
 	}
 	return derivatives;
 }
@@ -1192,7 +1184,7 @@ void LNLib::NurbsCurve::EquallyTessellate(const LN_NurbsCurve& curve, std::vecto
 
 bool LNLib::NurbsCurve::IsClosed(const LN_NurbsCurve& curve)
 {
-	std::vector<double> knotVector = curve.KnotVector;
+	const auto& knotVector = curve.KnotVector;
 	double first = knotVector[0];
 	double end = knotVector[knotVector.size() - 1];
 
@@ -1203,7 +1195,7 @@ bool LNLib::NurbsCurve::IsClosed(const LN_NurbsCurve& curve)
 	bool isMatch = MathUtils::IsAlmostEqualTo(distance, 0.0);
 	if (isMatch) return true;
 
-	std::vector<XYZW> controlPoints = curve.ControlPoints;
+	const auto& controlPoints = curve.ControlPoints;
 	int n = controlPoints.size() - 1;
 	XYZ last = controlPoints[n].ToXYZ(true);
 
@@ -1342,8 +1334,8 @@ std::vector<double> LNLib::NurbsCurve::GetAllParamsOnCurve(const LN_NurbsCurve& 
 	}
 
 	int degree = curve.Degree;
-	std::vector<double> knotVector = curve.KnotVector;
-	std::vector<XYZW> controlPoints = curve.ControlPoints;
+	const auto& knotVector = curve.KnotVector;
+	const auto& controlPoints = curve.ControlPoints;
 
 	double minParam = knotVector[0];
 	double maxParam = knotVector[knotVector.size() - 1];
@@ -1503,7 +1495,7 @@ void LNLib::NurbsCurve::Reparametrize(const LN_NurbsCurve& curve, double alpha, 
 
 void LNLib::NurbsCurve::Reparametrize(const LN_NurbsCurve& curve, double min, double max, LN_NurbsCurve& result)
 {
-	std::vector<double> knotVector = curve.KnotVector;
+	const auto& knotVector = curve.KnotVector;
 
 	if (MathUtils::IsAlmostEqualTo(min, knotVector[0]) && MathUtils::IsAlmostEqualTo(max, knotVector[knotVector.size() - 1]))
 	{
@@ -1520,6 +1512,7 @@ void LNLib::NurbsCurve::Reverse(const LN_NurbsCurve& curve, LN_NurbsCurve& resul
 {
 	int degree = curve.Degree;
 	const auto& knotVector = curve.KnotVector;
+	// Kept as a copy: reversed in place below.
 	std::vector<XYZW> controlPoints = curve.ControlPoints;
 
 	int size = knotVector.size();
@@ -1926,7 +1919,7 @@ bool LNLib::NurbsCurve::CreateOneConicArc(const XYZ& start, const XYZ& startTang
 	return false;
 }
 
-void LNLib::NurbsCurve::SplitArc(const XYZ& start, const XYZ& projectPoint, double projectPointWeight, const XYZ& end, XYZ& insertPointAtStartSide, XYZ& splitPoint, XYZ& insertPointAtEndSide, double insertWeight)
+void LNLib::NurbsCurve::SplitArc(const XYZ& start, const XYZ& projectPoint, double projectPointWeight, const XYZ& end, XYZ& insertPointAtStartSide, XYZ& splitPoint, XYZ& insertPointAtEndSide, double& insertWeight)
 {
 	insertPointAtStartSide = start + projectPoint;
 	insertPointAtEndSide = end + projectPoint;
@@ -2638,8 +2631,8 @@ bool LNLib::NurbsCurve::WeightedAndContrainedLeastSquaresApproximation(
 double LNLib::NurbsCurve::ComputerRemoveKnotErrorBound(const LN_NurbsCurve& curve, int removalIndex)
 {
 	int degree = curve.Degree;
-	std::vector<double> knotVector = curve.KnotVector;
-	std::vector<XYZW> controlPoints = curve.ControlPoints;
+	const auto& knotVector = curve.KnotVector;
+	const auto& controlPoints = curve.ControlPoints;
 
 	VALIDATE_ARGUMENT_RANGE(removalIndex, 0, knotVector.size()-1);
 
@@ -2683,11 +2676,11 @@ double LNLib::NurbsCurve::ComputerRemoveKnotErrorBound(const LN_NurbsCurve& curv
 	}
 }
 
-void LNLib::NurbsCurve::RemoveKnotsByGivenBound(const LN_NurbsCurve& curve, const std::vector<double> params, std::vector<double>& errors, double maxError, LN_NurbsCurve& result)
+void LNLib::NurbsCurve::RemoveKnotsByGivenBound(const LN_NurbsCurve& curve, const std::vector<double>& params, std::vector<double>& errors, double maxError, LN_NurbsCurve& result)
 {
 	int degree = curve.Degree;
-	std::vector<double> knotVector = curve.KnotVector;
-	std::vector<XYZW> controlPoints = curve.ControlPoints;
+	const auto& knotVector = curve.KnotVector;
+	const auto& controlPoints = curve.ControlPoints;
 
 	VALIDATE_ARGUMENT(params.size() > 0, "params", "Params size must be greater than zero.");
 	VALIDATE_ARGUMENT(params.size() == errors.size(), "errors", "Errors size must be equal to params size.");
@@ -3573,6 +3566,7 @@ void LNLib::NurbsCurve::ConstraintBasedModification(const LN_NurbsCurve& curve, 
 void LNLib::NurbsCurve::ToClampCurve(const LN_NurbsCurve& curve, LN_NurbsCurve& result)
 {
 	int degree = curve.Degree;
+	// Kept as copies: both are resized and rewritten below.
 	std::vector<double> knotVector = curve.KnotVector;
 	std::vector<XYZW> controlPoints = curve.ControlPoints;
 
@@ -3687,6 +3681,7 @@ bool LNLib::NurbsCurve::IsPeriodic(const LN_NurbsCurve& curve)
 void LNLib::NurbsCurve::ToUnclampCurve(const LN_NurbsCurve& curve, LN_NurbsCurve& result)
 {
 	int degree = curve.Degree;
+	// Kept as copies: both are rewritten in place below.
 	std::vector<double> knotVector = curve.KnotVector;
 	std::vector<XYZW> controlPoints = curve.ControlPoints;
 
@@ -3722,7 +3717,7 @@ void LNLib::NurbsCurve::ToUnclampCurve(const LN_NurbsCurve& curve, LN_NurbsCurve
 bool LNLib::NurbsCurve::IsClamp(const LN_NurbsCurve& curve)
 {
 	int degree = curve.Degree;
-	std::vector<double> knotVector = curve.KnotVector;
+	const auto& knotVector = curve.KnotVector;
 	double first = knotVector[0];
 	double end = knotVector[knotVector.size() - 1];
 
@@ -3819,7 +3814,7 @@ double LNLib::NurbsCurve::ApproximateLength(const LN_NurbsCurve& curve, Integrat
 	bool isLinear = IsLinear(curve);
 	if (isLinear)
 	{
-		std::vector<XYZW> controlPoints = curve.ControlPoints;
+		const auto& controlPoints = curve.ControlPoints;
 		XYZ startPoint = controlPoints[0].ToXYZ(true);
 		XYZ endPoint = controlPoints[controlPoints.size() - 1].ToXYZ(true);
 		return startPoint.Distance(endPoint);
@@ -3834,8 +3829,8 @@ double LNLib::NurbsCurve::ApproximateLength(const LN_NurbsCurve& curve, Integrat
 	Reparametrize(curve, 0.0, 1.0, reCurve);
 
 	int degree = reCurve.Degree;
-	std::vector<double> knotVector = reCurve.KnotVector;
-	std::vector<XYZW> controlPoints = reCurve.ControlPoints;
+	const auto& knotVector = reCurve.KnotVector;
+	const auto& controlPoints = reCurve.ControlPoints;
 
 	double length = 0.0;
 	switch (type)
@@ -3855,18 +3850,22 @@ double LNLib::NurbsCurve::ApproximateLength(const LN_NurbsCurve& curve, Integrat
 			// https://raphlinus.github.io/curves/2018/12/28/bezier-arclength.html
 
 			std::vector<LN_NurbsCurve> bezierCurves =  DecomposeToBeziers(reCurve);
+			// Hoisted out of the per-segment loop: this used to copy the whole
+			// abscissae table once per Bezier segment.
+			const std::vector<double>& abscissae = Integrator::GaussLegendreAbscissae;
+			const int size = static_cast<int>(abscissae.size());
 			for (int i = 0; i < bezierCurves.size(); i++)
 			{
-				LN_NurbsCurve bezierCurve = bezierCurves[i];
+				// Reference: copying the segment here deep-copied its knot vector
+				// and control points on every iteration.
+				const LN_NurbsCurve& bezierCurve = bezierCurves[i];
 
-				std::vector<double> bKnots = bezierCurve.KnotVector;
+				const auto& bKnots = bezierCurve.KnotVector;
 				double a = bKnots[0];
 				double b = bKnots[bKnots.size() - 1];
 				double coefficient = (b - a) / 2.0;
 
 				double bLength = 0.0;
-				std::vector<double> abscissae = Integrator::GaussLegendreAbscissae;
-				int size = abscissae.size();
 				for (int i = 0; i < size; i++)
 				{
 					double t = coefficient * abscissae[i] + (a + b)/2.0;
@@ -3913,8 +3912,8 @@ void LNLib::NurbsCurve::Extend(const LN_NurbsCurve& curve, double delta, bool is
 	if (IsPeriodic(curve)) return;
 
 	int degree = curve.Degree;
-	std::vector<double> knotVector = curve.KnotVector;
-	std::vector<XYZW> controlPoints = curve.ControlPoints;
+	const auto& knotVector = curve.KnotVector;
+	const auto& controlPoints = curve.ControlPoints;
 
 	double paramT = isFromStart ? knotVector[0] : knotVector[knotVector.size() - 1];
 	std::vector<XYZ> ders = ComputeRationalCurveDerivatives(curve, 1, paramT);
@@ -4109,7 +4108,7 @@ void LNLib::NurbsCurve::Extend(const LN_NurbsCurve& curve, double delta, bool is
 
 double LNLib::NurbsCurve::GetParamOnCurve(const LN_NurbsCurve& curve, double givenLength, IntegratorType type)
 {
-	std::vector<double> knotVector = curve.KnotVector;
+	const auto& knotVector = curve.KnotVector;
 	double start = knotVector[0];
 	double end = knotVector[knotVector.size() - 1];
 
@@ -4145,7 +4144,7 @@ std::vector<double> LNLib::NurbsCurve::GetParamsOnCurve(const LN_NurbsCurve& cur
 {
 	std::vector<double> result;
 
-	std::vector<double> knotVector = curve.KnotVector;
+	const auto& knotVector = curve.KnotVector;
 	double end = knotVector[knotVector.size() - 1];
 	
 	double param = GetParamOnCurve(curve, givenLength, type);
@@ -4168,6 +4167,7 @@ std::vector<LNLib::XYZ> LNLib::NurbsCurve::Tessellate(const LN_NurbsCurve& curve
 		return ControlPointsUtils::ToXYZ(curve.ControlPoints);
 	}
 
+	// Kept as a copy: sorted and deduplicated below.
 	std::vector<double> uniqueKnots = curve.KnotVector;
 	std::sort(uniqueKnots.begin(), uniqueKnots.end());
 	uniqueKnots.erase(std::unique(uniqueKnots.begin(), uniqueKnots.end()), uniqueKnots.end());

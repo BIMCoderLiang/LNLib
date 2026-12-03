@@ -489,6 +489,7 @@ bool LNLib::NurbsVolume::SplitAt(const LN_NurbsVolume& volume, double parameter,
 	int degreeV = volume.DegreeV;
 	int degreeW = volume.DegreeW;
 
+	// Kept as copies: reassigned from insertVolume further down.
 	std::vector<double> kvU = volume.KnotVectorU;
 	std::vector<double> kvV = volume.KnotVectorV;
 	std::vector<double> kvW = volume.KnotVectorW;
