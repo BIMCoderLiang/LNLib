@@ -50,20 +50,42 @@ jobs:
       - name: Verify no DllImport entry point is missing
         shell: pwsh
         run: |
-          $test = Get-ChildItem -Path build -Recurse -Include DotNetTests.exe, DotNetTests.dll |
-                  Select-Object -First 1
-          if (-not $test) {
-              Write-Warning 'DotNetTests binary not found; export self-check skipped.'
-              exit 0
+          # A recursive search also matches the .NET SDK's intermediate *reference*
+          # assembly at obj/x64/Release/ref/DotNetTests.dll. That file carries
+          # metadata only: no IL bodies and no runtimeconfig.json, so `dotnet` treats
+          # it as a self-contained app and dies with
+          # "hostpolicy.dll ... was not found". Exclude intermediates and pick an
+          # artifact that is actually runnable.
+          $artifacts = Get-ChildItem -Path build -Recurse -Include DotNetTests.exe, DotNetTests.dll |
+                       Where-Object { $_.FullName -notmatch '\\obj\\' -and $_.FullName -notmatch '\\ref\\' }
+
+          $exe = $artifacts | Where-Object { $_.Extension -eq '.exe' } | Select-Object -First 1
+          $target = $null
+          if ($exe) {
+              $target = $exe.FullName
           }
-          $env:PATH = (Resolve-Path build/Release).Path + ';' + $test.Directory.FullName + ';' + $env:PATH
-          if ($test.Extension -eq '.dll') { dotnet $test.FullName } else { & $test.FullName }
+          else {
+              $dll = $artifacts | Where-Object {
+                  $_.Extension -eq '.dll' -and
+                  (Test-Path (Join-Path $_.DirectoryName 'DotNetTests.runtimeconfig.json'))
+              } | Select-Object -First 1
+              if ($dll) { $target = $dll.FullName }
+          }
+          if (-not $target) {
+              throw 'DotNetTests was not produced as a runnable artifact; the export self-check cannot run.'
+          }
+
+          Write-Host "Running $target"
+          $env:PATH = (Resolve-Path build/Release).Path + ';' + (Split-Path $target) + ';' + $env:PATH
+          if ($target -like '*.dll') { dotnet $target } else { & $target }
           if ($LASTEXITCODE -ne 0) { throw "binding self-check failed ($LASTEXITCODE)" }
 
       - name: Import the Python module
         shell: pwsh
         run: |
-          $pyd = Get-ChildItem -Path build -Recurse -Filter PyLNLib.pyd | Select-Object -First 1
+          $pyd = Get-ChildItem -Path build -Recurse -Filter PyLNLib.pyd |
+                 Where-Object { $_.FullName -notmatch '\\obj\\' } |
+                 Select-Object -First 1
           if (-not $pyd) { throw 'PyLNLib.pyd was not produced by the build.' }
           $env:PYTHONPATH = $pyd.Directory.FullName
           $env:PATH = (Resolve-Path build/Release).Path + ';' + $env:PATH
