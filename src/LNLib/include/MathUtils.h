@@ -13,6 +13,7 @@
 #include "LNLibDefinitions.h"
 #include "Constants.h"
 #include <vector>
+#include <array>
 
 namespace LNLib
 {
