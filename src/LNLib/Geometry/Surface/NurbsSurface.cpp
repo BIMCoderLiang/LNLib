@@ -3916,15 +3916,20 @@ LNLib::LN_Mesh LNLib::NurbsSurface::Triangulate(const LN_NurbsSurface& surface, 
 	{
 		LN_Mesh mesh;
 
+		double umin = surface.KnotVectorU[0];
+		double umax = surface.KnotVectorU[surface.KnotVectorU.size() - 1];
+		double vmin = surface.KnotVectorV[0];
+		double vmax = surface.KnotVectorV[surface.KnotVectorV.size() - 1];
+
 		std::vector<std::vector<XYZ>> points(resolutionU, std::vector<XYZ>(resolutionV));
 		std::vector<std::vector<UV>> uvs(resolutionU, std::vector<UV>(resolutionV));
 
 		for (int i = 0; i < resolutionU; ++i)
 		{
-			double u = (double)i / (resolutionU - 1);
+			double u = umin + (umax - umin) * (double)i / (resolutionU - 1);
 			for (int j = 0; j < resolutionV; ++j)
 			{
-				double v = (double)j / (resolutionV - 1);
+				double v = vmin + (vmax - vmin) * (double)j / (resolutionV - 1);
 				points[i][j] = GetPointOnSurface(surface, UV(u, v));
 				uvs[i][j] = { u, v };
 			}
