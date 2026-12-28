@@ -1850,6 +1850,8 @@ void LNLib::NurbsSurface::CreateRuledSurface(const LN_NurbsCurve& curve0, const 
 bool LNLib::NurbsSurface::CreateRevolvedSurface(const XYZ& origin, const XYZ& axis, double rad, const LN_NurbsCurve& profile, LN_NurbsSurface& surface)
 {
 	VALIDATE_ARGUMENT(!axis.IsZero(), "axis", "Axis must not be zero vector.");
+	XYZ nAxis = axis;
+	nAxis = nAxis.Normalize();
 	std::vector<double> knotVectorU;
 
 	int narcs = 0;
@@ -1917,11 +1919,11 @@ bool LNLib::NurbsSurface::CreateRevolvedSurface(const XYZ& origin, const XYZ& ax
 		XYZW gp = profile.ControlPoints[j];
 		XYZ p = gp.ToXYZ(true);
 
-		XYZ O = Projection::PointToRay(origin, axis, p);
+		XYZ O = Projection::PointToRay(origin, nAxis, p);
 		X = p - O;
 
-		r = X.Normalize().Length();
-		Y = axis.CrossProduct(X);
+		r = X.Length();
+		Y = nAxis.CrossProduct(X);
 
 		if (MathUtils::IsGreaterThan(r, 0.0))
 		{
