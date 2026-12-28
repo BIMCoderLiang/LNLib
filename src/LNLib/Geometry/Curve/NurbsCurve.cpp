@@ -3253,8 +3253,22 @@ void LNLib::NurbsCurve::WeightModification(const LN_NurbsCurve& curve, double pa
 	int spanIndex = Polynomials::GetKnotSpanIndex(degree, knotVector, parameter);
 	double basis[Constants::NURBSMaxDegree + 1];
 	Polynomials::BasisFunctions(spanIndex, degree, knotVector, parameter, basis);
-	double Rkp = basis[0];
-	double coefficient = 1 + moveDistance / (Rkp * (distance - moveDistance));
+	double weightSum = 0.0;
+	for (int j = 0; j <= degree; j++)
+	{
+		weightSum += basis[j] * controlPoints[spanIndex - degree + j].GetW();
+	}
+	int localIndex = moveIndex - (spanIndex - degree);
+	double Rkp = 0.0;
+	if (localIndex >= 0 && localIndex <= degree)
+	{
+		Rkp = basis[localIndex] * controlPoints[moveIndex].GetW() / weightSum;
+	}
+	double coefficient = 1.0;
+	if (Rkp > 0.0)
+	{
+		coefficient = 1 + moveDistance / (Rkp * (distance - moveDistance));
+	}
 	std::vector<XYZW> updatedControlPoints = controlPoints;
 	updatedControlPoints[moveIndex] = XYZW(movePoint, updatedControlPoints[moveIndex].GetW() * coefficient);
 
