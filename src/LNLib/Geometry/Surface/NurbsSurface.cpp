@@ -497,6 +497,10 @@ void LNLib::NurbsSurface::Reverse(const LN_NurbsSurface& surface, SurfaceDirecti
 		}
 		result.KnotVectorU = reversedKnotVectorU;
 	}
+	else
+	{
+		result.KnotVectorU = knotVectorU;
+	}
 
 	if (direction == SurfaceDirection::All || direction == SurfaceDirection::VDirection)
 	{
@@ -510,6 +514,10 @@ void LNLib::NurbsSurface::Reverse(const LN_NurbsSurface& surface, SurfaceDirecti
 			reversedKnotVectorV[i] = reversedKnotVectorV[i - 1] + (knotVectorV[size - i] - knotVectorV[size - i - 1]);
 		}
 		result.KnotVectorV = reversedKnotVectorV;
+	}
+	else
+	{
+		result.KnotVectorV = knotVectorV;
 	}
 
 	if (direction == SurfaceDirection::UDirection)
@@ -531,17 +539,19 @@ void LNLib::NurbsSurface::Reverse(const LN_NurbsSurface& surface, SurfaceDirecti
 	else if (direction == SurfaceDirection::VDirection)
 	{
 		int size = controlPoints.size();
-		std::vector<std::vector<XYZW>> newControlPoints(size);
 		for (int i = 0; i < size; i++)
 		{
 			std::reverse(controlPoints[i].begin(), controlPoints[i].end());
-			newControlPoints.emplace_back(controlPoints[i]);
 		}
-		result.ControlPoints = newControlPoints;
+		result.ControlPoints = controlPoints;
 	}
 	else
 	{
 		std::reverse(controlPoints.begin(), controlPoints.end());
+		for (int i = 0; i < static_cast<int>(controlPoints.size()); i++)
+		{
+			std::reverse(controlPoints[i].begin(), controlPoints[i].end());
+		}
 		result.ControlPoints = controlPoints;
 	}
 
