@@ -2225,7 +2225,7 @@ void LNLib::NurbsSurface::GlobalInterpolation(
 		}
 
 		LN_NurbsCurve tc;
-		NurbsCurve::GlobalInterpolation(degreeU, temp, tc);
+		NurbsCurve::GlobalInterpolation(degreeU, temp, tc, uk);
 
 		for (int i = 0; i < rows; i++)
 		{
@@ -2243,7 +2243,7 @@ void LNLib::NurbsSurface::GlobalInterpolation(
 		}
 
 		LN_NurbsCurve tc;
-		NurbsCurve::GlobalInterpolation(degreeV, temp, tc);
+		NurbsCurve::GlobalInterpolation(degreeV, temp, tc, vl);
 
 		for (int j = 0; j < cols; j++)
 		{
