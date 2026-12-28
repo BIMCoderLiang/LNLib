@@ -3389,7 +3389,9 @@ bool LNLib::NurbsCurve::Flattening(const LN_NurbsCurve& curve, XYZ lineStartPoin
 	int spanMaxIndex = Polynomials::GetKnotSpanIndex(degree, knotVector, endParameter);
 	
 	std::map<int, XYZ> selectedControlPoints;
-	for (int i = spanMinIndex; i <= spanMaxIndex - degree - 1; i++)
+	int minControlPointIndex = std::max(0, spanMinIndex - degree);
+	int maxControlPointIndex = std::min(static_cast<int>(controlPoints.size()) - 1, spanMaxIndex);
+	for (int i = minControlPointIndex; i <= maxControlPointIndex; i++)
 	{
 		XYZ p = const_cast<XYZW&>(controlPoints[i]).ToXYZ(true);
 		selectedControlPoints.insert({ i, p });
@@ -3434,7 +3436,9 @@ void LNLib::NurbsCurve::Bending(const LN_NurbsCurve& curve, double startParamete
 
 	std::vector<XYZW> updatedControlPoints = controlPoints;
 	std::map<int, XYZ> selectedControlPoints;
-	for (int i = spanMinIndex; i <= spanMaxIndex - degree - 1; i++)
+	int minControlPointIndex = std::max(0, spanMinIndex - degree);
+	int maxControlPointIndex = std::min(static_cast<int>(controlPoints.size()) - 1, spanMaxIndex);
+	for (int i = minControlPointIndex; i <= maxControlPointIndex; i++)
 	{
 		XYZ p = const_cast<XYZW&>(updatedControlPoints[i]).ToXYZ(true);
 		selectedControlPoints.insert({ i, p });
