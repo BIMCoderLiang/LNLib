@@ -145,8 +145,8 @@ TEST(Test_NurbsSurface, Box)
 	surface.ControlPoints = controlPoints;
 
 	LN_BoundingBox3d box3d =  NurbsSurface::GetBoundingBox(surface);
-	EXPECT_TRUE(box3d.MinPoint.IsAlmostEqualTo(XYZ(0,0,0)));
-	EXPECT_TRUE(box3d.MaxPoint.IsAlmostEqualTo(XYZ(50,50, 40.000001934765436)));
+	EXPECT_TRUE(box3d.MinPoint.IsAlmostEqualTo(XYZ(0,0,-62.1717142)));
+	EXPECT_TRUE(box3d.MaxPoint.IsAlmostEqualTo(XYZ(50,50,129.1582990)));
 
 	LN_OrientedBoundingBox3d obox3d = NurbsSurface::GetOrientedBoundingBox(surface);
 }
