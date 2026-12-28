@@ -450,7 +450,7 @@ int LNLib::NurbsCurve::InsertKnot(const LN_NurbsCurve& curve, double insertKnot,
 
 	if (originMultiplicity + times > degree + 1)
 	{
-		times = degree - 1 - originMultiplicity;
+		times = degree + 1 - originMultiplicity;
 	}
 	if (times <= 0)
 	{
