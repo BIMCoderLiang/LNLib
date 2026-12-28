@@ -671,7 +671,7 @@ bool LNLib::NurbsVolume::SplitAt(const LN_NurbsVolume& volume, double parameter,
 	return true;
 }
 
-bool LNLib::NurbsVolume::Extract(const LN_NurbsVolume& volume, double parameter, VolumeDirection direction, LNLib::LN_NurbsSurface surface)
+bool LNLib::NurbsVolume::Extract(const LN_NurbsVolume& volume, double parameter, VolumeDirection direction, LNLib::LN_NurbsSurface& surface)
 {
 	int degreeU = volume.DegreeU;
 	int degreeV = volume.DegreeV;
@@ -692,6 +692,10 @@ bool LNLib::NurbsVolume::Extract(const LN_NurbsVolume& volume, double parameter,
 
 	if (direction == VolumeDirection::U)
 	{
+		newDegreeU = degreeV;
+		newDegreeV = degreeW;
+		newKvU = kvV;
+		newKvV = kvW;
 		if (LNLib::MathUtils::IsAlmostEqualTo(parameter, kvU[0]))
 		{
 			Pwc = controlPoints[0];
@@ -728,6 +732,10 @@ bool LNLib::NurbsVolume::Extract(const LN_NurbsVolume& volume, double parameter,
 	}
 	else if (direction == VolumeDirection::V)
 	{
+		newDegreeU = degreeU;
+		newDegreeV = degreeW;
+		newKvU = kvU;
+		newKvV = kvW;
 		if (LNLib::MathUtils::IsAlmostEqualTo(parameter, kvV[0]))
 		{
 			Pwc.resize(controlPoints.size());
@@ -764,24 +772,14 @@ bool LNLib::NurbsVolume::Extract(const LN_NurbsVolume& volume, double parameter,
 			for (size_t i = 0; i < controlPoints.size(); ++i) {
 				Pwc[i] = controlPoints[i][k - s];
 			}
-
-			std::vector<std::vector<LNLib::XYZW>> tempPwc(Pwc.size());
-			for (size_t i = 0; i < Pwc.size(); ++i) {
-				tempPwc[i].resize(Pwc[i].size());
-				for (size_t j = 0; j < Pwc[i].size(); ++j) {
-					tempPwc[i][j] = Pwc[i][j];
-				}
-			}
-			Pwc = tempPwc;
-
-			newDegreeU = degreeW;
-			newDegreeV = degreeU;
-			newKvU = kvW;
-			newKvV = kvU;
 		}
 	}
 	else if (direction == VolumeDirection::W)
 	{
+		newDegreeU = degreeU;
+		newDegreeV = degreeV;
+		newKvU = kvU;
+		newKvV = kvV;
 		if (LNLib::MathUtils::IsAlmostEqualTo(parameter, kvW[0]))
 		{
 			Pwc.resize(controlPoints.size());
